@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenStreetMap Direktlinks
 // @namespace    1110101
-// @version      6.3.0
+// @version      6.3.1
 // @description  Fügt Direktlinks zu Google Maps, Google Earth und OpenRailwayMap in OpenStreetMap hinzu.
 // @author       1110101@oczc.de
 // @match        *://www.openstreetmap.org/*
@@ -74,7 +74,7 @@
 
 	const getCoords = () => {
 		const { hash, search } = window.location;
-		const m = hash.match(/map=(\d+(?:\.\d+)?)\/(-?\d+\.\d+)\/(-?\d+\.\d+)/);
+		const m = hash.match(/map=(\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
 		if (m) {
 			return {
 				zoom: parseFloat(m[1]),
@@ -171,7 +171,9 @@
 		updateLinks(btnGroup);
 
 		// Update link URLs on user interaction and map movements
-		btnGroup.addEventListener('mouseenter', () => updateLinks(btnGroup));
+		for (const evt of ['mouseenter', 'focusin', 'pointerdown']) {
+			btnGroup.addEventListener(evt, () => updateLinks(btnGroup));
+		}
 		window.addEventListener('hashchange', () => updateLinks(btnGroup));
 
 		ref.after(btnGroup);

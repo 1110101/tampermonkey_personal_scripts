@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zoomout with right click for Leaflet or OpenLayers
 // @namespace    1110101
-// @version      1.6.0
+// @version      1.6.1
 // @description  Zoomout with right click for Leaflet or OpenLayers
 // @author       1110101@oczc.de
 // @match        *://*/*

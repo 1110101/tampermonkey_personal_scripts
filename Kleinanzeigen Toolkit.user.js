@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kleinanzeigen.de Toolkit
 // @namespace    1110101
-// @version      5.3
+// @version      5.3.1
 // @description  Save all data including text and images on Kleinanzeigen.de to quickly reupload them
 // @author       1110101@oczc.de
 // @match        https://www.kleinanzeigen.de/p-anzeige-aufgeben-schritt2.html*
@@ -139,7 +139,7 @@
 			document.body.appendChild(overlay);
 			overlay.querySelector('input')?.focus();
 		}),
-		prompt: (title, val = '') => UI.modal(`<h3>${title}</h3><input type="text" value="${val}"><div class="gm-modal-buttons"><button id="gm-cancel-btn">Abbrechen</button><button id="gm-confirm-btn" class="confirm">OK</button></div>`),
+		prompt: (title, val = '') => UI.modal(`<h3>${title}</h3><input type="text" value="${escapeHTML(val)}"><div class="gm-modal-buttons"><button id="gm-cancel-btn">Abbrechen</button><button id="gm-confirm-btn" class="confirm">OK</button></div>`),
 		confirm: (title) => UI.modal(`<h3>${title}</h3><div class="gm-modal-buttons"><button id="gm-cancel-btn">Nein</button><button id="gm-confirm-btn" class="confirm">Ja</button></div>`)
 	};
 
@@ -169,6 +169,10 @@
 		Text: {
 			async save() {
 				const fields = DOM.getFields();
+				if (!fields.title || !fields.price || !fields.description) {
+					UI.toast('Fehler: Formularfelder nicht gefunden.');
+					return;
+				}
 				const currentTitle = fields.title.value;
 				const name = await UI.prompt('Name für die Vorlage:', currentTitle);
 				if (!name) {
@@ -182,7 +186,10 @@
 				};
 				Storage.setText(templates);
 				this.renderDropdown();
-				document.getElementById('tm-select').value = name;
+				const select = document.getElementById('tm-select');
+				if (select) {
+					select.value = name;
+				}
 				UI.toast('Vorlage gespeichert!');
 			},
 			load() {
@@ -220,7 +227,7 @@
 				if (!Storage.getText()[name]) {
 					return;
 				}
-				if (await UI.confirm(`Vorlage "${name}" wirklich löschen?`)) {
+				if (await UI.confirm(`Vorlage "${escapeHTML(name)}" wirklich löschen?`)) {
 					const templates = Storage.getText();
 					delete templates[name];
 					Storage.setText(templates);
@@ -294,7 +301,7 @@
 
 				if (action.startsWith('delete')) {
 					const { groupName } = e.target.dataset;
-					if (groupName && await UI.confirm(`Gruppe "${groupName}" und alle Bilder darin löschen?`)) {
+					if (groupName && await UI.confirm(`Gruppe "${escapeHTML(groupName)}" und alle Bilder darin löschen?`)) {
 						await Storage.deleteByGroup(groupName);
 						UI.toast(`Gruppe "${groupName}" gelöscht.`);
 					} else if (!groupName) {
@@ -337,11 +344,16 @@
 				ourButton.onclick = async (e) => {
 					e.stopImmediatePropagation();
 					UI.toast('Speichere Bild...');
-					const adTitle = DOM.getFields().title.value || 'Unbenannte Gruppe';
-					const blob = await fetch(imageEl.src).then(res => res.blob());
-					await Storage.execDB('add', { group: adTitle, blob });
-					await this.render();
-					UI.toast('Bild gesichert!');
+					try {
+						const adTitle = DOM.getFields().title?.value || 'Unbenannte Gruppe';
+						const blob = await fetch(imageEl.src).then(res => res.blob());
+						await Storage.execDB('add', { group: adTitle, blob });
+						await this.render();
+						UI.toast('Bild gesichert!');
+					} catch (error) {
+						console.error('KA Manager: Failed to save image', error);
+						UI.toast('Fehler beim Sichern des Bildes.');
+					}
 				};
 				toolbar.prepend(ourButton);
 			},

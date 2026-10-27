@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MyDealz Ignore Helper
 // @namespace    1110101
-// @version      4.4.1
+// @version      4.4.2
 // @description  Ignore deals by keyword or manually, track read deals with visual markers
 // @author       1110101@oczc.de
 // @match        https://www.mydealz.de/*
@@ -19,6 +19,9 @@
 
 /*
  * CHANGELOG
+ *
+ * v4.4.2
+ * - Escape title in edit prompt, unobserve already-seen articles, prevent stacked modals
  *
  * v4.4.1 (2026-08-06)
  * - Fixed potential infinite retry loop when navigation bar elements are missing
@@ -246,8 +249,8 @@
 							}
 							arrArticleIds.push(strArticleId);
 							GM_setValue('seenArticles', arrArticleIds);
-							observerObserver.unobserve(objEntry.target);
 						}
+						observerObserver.unobserve(objEntry.target);
 					}
 				}, 2000);
 			}
@@ -372,6 +375,7 @@
 			return;
 		}
 
+		document.getElementById('gm-title-prompt-modal')?.remove();
 		const strFullTitle = elTitleElement.textContent.trim();
 		const elModal = document.createElement('div');
 		elModal.id = 'gm-title-prompt-modal';
@@ -384,7 +388,7 @@
 					</div>
 					<div class="gm-modal-body">
 						<p style="margin-bottom: 10px; color: #666;">Bearbeite den Titel oder extrahiere ein Keyword:</p>
-						<textarea id="gm-title-edit" style="width: 100%; min-height: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; resize: vertical;">${strFullTitle}</textarea>
+						<textarea id="gm-title-edit" style="width: 100%; min-height: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; resize: vertical;">${escapeHTML(strFullTitle)}</textarea>
 						<div class="gm-toggle-group" style="margin-top: 15px;">
 							<label class="gm-toggle-label" title="Nur ganze Wörter matchen (z.B. 'VW' matched nicht 'VWL')">
 								<input type="checkbox" id="gm-title-exact-match" />
@@ -455,6 +459,7 @@
 	}
 
 	function openKeywordManagementModal() {
+		document.getElementById('gm-keyword-modal')?.remove();
 		const elModal = document.createElement('div');
 		elModal.id = 'gm-keyword-modal';
 		elModal.innerHTML = `

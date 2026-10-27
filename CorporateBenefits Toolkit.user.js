@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CorporateBenefits Toolkit
 // @namespace    1110101
-// @version      1.2.0
+// @version      1.2.1
 // @description  Sort and filter offers by discount, fix shop buttons to open directly, auto-accept login disclaimer
 // @author       1110101@oczc.de
 // @match        https://*.mitarbeiterangebote.de/
@@ -552,6 +552,7 @@
 	}
 
 	function waitForContent() {
+		let reinitTimer = null;
 		const observer = new MutationObserver((mutations) => {
 			let shouldReinitialize = false;
 
@@ -571,8 +572,13 @@
 			});
 
 			if (shouldReinitialize) {
-				setTimeout(() => {
-					initializeAllCategories();
+				clearTimeout(reinitTimer);
+				reinitTimer = setTimeout(() => {
+					try {
+						initializeAllCategories();
+					} catch (error) {
+						console.error('[CorporateBenefits Toolkit] init failed', error);
+					}
 				}, 100);
 			}
 		});
@@ -621,6 +627,7 @@
 	}
 
 	function waitForShopButtons() {
+		let fixTimer = null;
 		const observer = new MutationObserver((mutations) => {
 			let shouldReinitialize = false;
 
@@ -638,8 +645,13 @@
 			});
 
 			if (shouldReinitialize) {
-				setTimeout(() => {
-					fixShopButtons();
+				clearTimeout(fixTimer);
+				fixTimer = setTimeout(() => {
+					try {
+						fixShopButtons();
+					} catch (error) {
+						console.error('[CorporateBenefits Toolkit] shop button fix failed', error);
+					}
 				}, 100);
 			}
 		});
@@ -668,9 +680,13 @@
 		if (tryClick()) { return; }
 
 		const observer = new MutationObserver(() => {
-			if (tryClick()) { observer.disconnect(); }
+			if (tryClick()) {
+				observer.disconnect();
+			}
 		});
 		observer.observe(document.body, { childList: true, subtree: true });
+		// Stop watching if the disclaimer never shows up
+		setTimeout(() => observer.disconnect(), 30000);
 	}
 
 	const currentPath = window.location.pathname;

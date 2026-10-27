@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Reddit highlight new comments
 // @namespace    1110101
-// @version      3.0.2
+// @version      3.0.3
 // @description  Highlights new comments since your last visit (old.reddit.com / classic layout)
 // @author       Farow, 1110101, Claude, Gemini
 // @match        https://*.reddit.com/r/*/comments/*
@@ -255,7 +255,9 @@
 			if (visits.length > 1) {
 				select.selectedIndex = 3; // index 3 corresponds to visits[1] (the previous visit)
 				// Trigger highlighting for the default selection
-				HNC.highlight(visits[1]);
+				const [, previousVisit] = visits;
+				HNC.ui.currentHighlightTime = previousVisit;
+				HNC.highlight(previousVisit);
 			}
 
 			select.addEventListener('change', this.update_highlighting);
@@ -473,6 +475,7 @@
 			wrapper.innerHTML = HNC.data.config_dialog;
 
 			const comment_preview = document.getElementById('hnc_comment_preview');
+			wrapper.style.display = 'none';
 			const first_comment = document.querySelector('.comment');
 			if (!first_comment) {
 				return;
@@ -486,7 +489,6 @@
 			cloned_comment.style.setProperty('margin-left', '0');
 			comment_preview.appendChild(cloned_comment);
 
-			wrapper.style.display = 'none';
 			wrapper.addEventListener('click', this.hide_config_dialog);
 
 			this.load_config_values();
@@ -505,9 +507,8 @@
 			document.getElementById('hnc_dialog_wrapper').style.display = 'none';
 
 			HNC.reset_highlighting();
-			const selectedVisit = document.getElementById('comment-visits').value;
-			if (selectedVisit && selectedVisit !== 'custom') {
-				HNC.highlight(parseInt(selectedVisit, 10));
+			if (HNC.ui.currentHighlightTime) {
+				HNC.highlight(HNC.ui.currentHighlightTime);
 			}
 			HNC.cfg.save();
 		},

@@ -1,12 +1,13 @@
 // ==UserScript==
 // @name         ImmoScout24 Toolkit
 // @namespace    1110101
-// @version      1.0.1
+// @version      1.0.2
 // @description  Adds ignore button, price-per-sqm calculation, and forces prices visible on map view
 // @author       1110101@oczc.de
 // @match        *://*.immobilienscout24.de/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=immobilienscout24.de
 // @grant        GM_registerMenuCommand
+// @grant        unsafeWindow
 // @run-at       document-idle
 // @license      MIT
 // @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/ImmoScout24%20Toolkit.user.js
@@ -37,7 +38,11 @@
 	};
 
 	const saveToStore = (data) => {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+		try {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+		} catch (e) {
+			console.warn('[IS24 Toolkit] Failed to save ignored listings', e);
+		}
 	};
 
 	const getStoredNotes = () => {
@@ -49,7 +54,11 @@
 	};
 
 	const saveNotesToStore = (notes) => {
-		localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+		try {
+			localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+		} catch (e) {
+			console.warn('[IS24 Toolkit] Failed to save notes', e);
+		}
 	};
 
 	const cleanStaleNotes = () => {
@@ -949,13 +958,16 @@
 
 	let mutationDebounceTimer = null;
 	const runDOMUpdates = () => {
-		initializeUI();
-		initializeExposeUI();
-		applyExposeRedesign();
-		autoExpandDescriptions();
-		forceShowPrices();
-		injectMapButton();
-		injectMapButtons();
+		[
+			initializeUI, initializeExposeUI, applyExposeRedesign, autoExpandDescriptions,
+			forceShowPrices, injectMapButton, injectMapButtons
+		].forEach(update => {
+			try {
+				update();
+			} catch (e) {
+				console.warn('[IS24 Toolkit] DOM update failed', update.name, e);
+			}
+		});
 		if (!document.querySelector('[data-testid="gallery-layer"]')) {
 			document.body.classList.remove('is24-enlarged-gallery');
 		}

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Złoty to Euro Converter
 // @namespace    1110101
-// @version      4.1.0
+// @version      4.1.1
 // @description  Scans web pages for Polish Złoty (zł/zl) and displays the equivalent amount in Euro (€) in parentheses.
 // @author       1110101@oczc.de
 // @match        http://*/*
@@ -179,13 +179,18 @@
 					}
 					debounceTimer = setTimeout(() => {
 						observer.disconnect();
-						for (const node of nodesToProcess) {
-							if (document.body.contains(node)) {
-								convertInNode(node, rate);
+						try {
+							for (const node of nodesToProcess) {
+								if (document.body.contains(node)) {
+									convertInNode(node, rate);
+								}
 							}
+						} catch (error) {
+							console.error('Złoty to Euro Converter Error:', error);
+						} finally {
+							nodesToProcess.clear();
+							observer.observe(document.body, { childList: true, subtree: true });
 						}
-						nodesToProcess.clear();
-						observer.observe(document.body, { childList: true, subtree: true });
 					}, 300);
 				}
 			});

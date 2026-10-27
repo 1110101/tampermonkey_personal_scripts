@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Reddit hide blocked users
 // @namespace    1110101
-// @version      1.1.0
+// @version      1.1.1
 // @description  Completely hides comments and posts from blocked users on Reddit (old, new, sh)
 // @author       1110101@oczc.de
 // @match        https://*.reddit.com/*
@@ -26,6 +26,14 @@
 	`;
 	(document.head || document.documentElement).appendChild(style);
 
+	// Only match labels owned by this element, not by nested replies (which would hide the whole parent thread)
+	function hasOwnBlockedLabel(element) {
+		const tag = element.localName;
+		return Array.from(element.querySelectorAll('svg[icon-name="block"] + span')).some(
+			label => label.closest(tag) === element && label.textContent.trim().toLowerCase() === 'blocked user'
+		);
+	}
+
 	function hideAll(root = document) {
 		if (!root || !root.querySelectorAll) {
 			return;
@@ -43,8 +51,7 @@
 		const comments = (root.matches?.('shreddit-comment') ? [root] : [])
 			.concat(Array.from(root.querySelectorAll('shreddit-comment')));
 		for (const comment of comments) {
-			const blockedLabel = comment.querySelector('svg[icon-name="block"] + span');
-			if (comment.hasAttribute('is-blocked') || blockedLabel?.textContent.trim().toLowerCase() === 'blocked user') {
+			if (comment.hasAttribute('is-blocked') || hasOwnBlockedLabel(comment)) {
 				comment.style.display = 'none';
 			}
 		}
@@ -52,8 +59,7 @@
 		const posts = (root.matches?.('shreddit-post') ? [root] : [])
 			.concat(Array.from(root.querySelectorAll('shreddit-post')));
 		for (const post of posts) {
-			const blockedLabel = post.querySelector('svg[icon-name="block"] + span');
-			if (post.hasAttribute('is-blocked') || blockedLabel?.textContent.trim().toLowerCase() === 'blocked user') {
+			if (post.hasAttribute('is-blocked') || hasOwnBlockedLabel(post)) {
 				post.style.display = 'none';
 			}
 		}

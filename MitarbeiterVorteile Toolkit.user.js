@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         mitarbeitervorteile.de Toolkit
 // @namespace    1110101
-// @version      1.0.0
+// @version      1.0.1
 // @description  Sort and filter offers on employee benefits portal by discount percentage
 // @author       1110101@oczc.de
 // @match        https://*.mitarbeitervorteile.de/offers.action*
@@ -727,8 +727,13 @@
 		const savedState = loadState();
 
 		if (savedState) {
-			GLOBAL_STATE.sortState = savedState.sortState;
-			GLOBAL_STATE.filterState = savedState.filterState;
+			// Validate stored values; an unknown sort state would crash SORT_STATES lookups
+			if (savedState.sortState in SORT_STATES) {
+				GLOBAL_STATE.sortState = savedState.sortState;
+			}
+			if (['all', 'low', 'medium', 'high'].includes(savedState.filterState)) {
+				GLOBAL_STATE.filterState = savedState.filterState;
+			}
 
 			if (savedState.nativeSortValue === 'DISCOUNT') {
 				setTimeout(() => {

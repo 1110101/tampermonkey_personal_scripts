@@ -7,40 +7,18 @@ Various userscripts for enhancing web browsing experience on external sites.
 
 ## Scripts
 
-### ImmoScout24 Toolkit
-Cuts through the platform's upsell prompts, hidden metrics, and cluttered layouts. Automatically calculates rent or buy price per square meter (€/m²) and displays it next to the price on listing cards. Adds a close button to instantly ignore and hide search result listings, and integrates a persistent, auto-saving notes textarea directly on cards and detail pages. Overrides the map view to keep price markers visible, automatically clicks "Weiterlesen" to expand descriptions, and cleans detail pages into a two-column grid while hiding ads.
-
-**Websites:** https://*.immobilienscout24.de/*
-
-### CorporateBenefits Toolkit
-Bypasses redirection screens and adds deal sorting and filtering features. Injects sorting controls into categories (highest first, lowest first, original) and builds dynamic low/medium/high discount filter options on the fly. Rewrites shop buttons to bypass warning redirects and open partner store links directly, automatically clicks past login disclaimers, and hides inline banner ads.
-
-**Websites:** https://*.mitarbeiterangebote.de/overview/*, https://*.mitarbeiterangebote.de/offer/*
-
-### MitarbeiterVorteile Toolkit
-Adds sorting and filtering offers by discount percentage to the employee benefits portal. Parses complex discount formats like standard percentages, German decimal formats (4,5%), cashback, and text coupons. Replaces navigation-blocking buttons with real links for middle-click/Ctrl-click tab support, generates dynamic filters, and persists your sorting and page location between navigations.
-
-**Websites:** https://*.mitarbeitervorteile.de/offers.action*
-
-### Kleinanzeigen Toolkit
-Universal template and image manager for Kleinanzeigen. Makes reposting deals easy.
-
-**Websites:** https://www.kleinanzeigen.de/*
-
-### Zoomout with right click for Leaflet or OpenLayers
-Modifies zoom behavior in Leaflet and OpenLayers map libraries. Changes default zoom interactions to provide better user experience for map-based applications.
-
-**Websites:** *://*/*
-
-### MyDealz Ignore Toolkit
-Adds filter and ignore unwanted content features to MyDealz. Improves browsing experience by hiding irrelevant or unwanted deal categories. Filter all the shitty deals out.
-
-**Websites:** https://www.mydealz.de/*
-
-### Reddit highlight new comments
-Highlights new comments on Reddit threads since your last visit. Helps users quickly identify new discussions and responses in long-running Reddit conversations.
-
-**Websites:** https://www.reddit.com/*
+| Script | Site | What it does |
+| --- | --- | --- |
+| ImmoScout24 Toolkit | immobilienscout24.de | Price per m², ignore button and notes on listings, visible map prices, cleaner detail pages without ads |
+| CorporateBenefits Toolkit | mitarbeiterangebote.de | Sort and filter deals by discount, direct shop links, skips the login disclaimer |
+| MitarbeiterVorteile Toolkit | mitarbeitervorteile.de | Sort and filter offers by discount, real links for new tabs, remembers sort and page |
+| Kleinanzeigen Toolkit | kleinanzeigen.de | Saves ad texts and images as templates for quick reposting |
+| MyDealz Ignore Toolkit | mydealz.de | Hides deals by keyword or manually, marks deals already seen |
+| PAYBACK Coupon Activator | payback.de | Activates all eCoupons with pause/stop, rate limit backoff and human-like delays, shows the real savings per coupon |
+| Google Photos Triage | photos.google.com | Keep, trash or archive photos one by one with big buttons or the keyboard, with undo and resume |
+| Reddit highlight new comments | reddit.com | Highlights comments posted since your last visit |
+| Paste to Upload | any | Ctrl+V pastes clipboard screenshots and files into the upload field under the mouse, converts to JPEG or PDF if required |
+| Zoomout with right click | any | Right click zooms out on Leaflet and OpenLayers maps |
 
 ## Installation
 

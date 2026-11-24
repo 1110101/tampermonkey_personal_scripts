@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         Paste to Upload
 // @namespace    1110101
-// @version      1.0.0
+// @version      1.0.2
 // @description  Paste screenshots and copied files from the clipboard into the file upload field under the mouse pointer. Converts to JPEG or PDF if the field requires it.
 // @author       1110101@oczc.de
 // @match        *://*/*
+// @exclude      https://*.reddit.com/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=tampermonkey.net
 // @grant        none
 // @run-at       document-idle
@@ -192,11 +193,9 @@
 		setTimeout(() => toast.remove(), TOAST_DURATION);
 	}
 
+	// Never re-adds files already in the input: uploaders treat every change event as new files and would duplicate them
 	function fillFileInput(input, files) {
 		const transfer = new DataTransfer();
-		if (input.multiple) {
-			Array.from(input.files).forEach(file => transfer.items.add(file));
-		}
 		const added = input.multiple ? files : files.slice(0, 1);
 		added.forEach(file => transfer.items.add(file));
 		input.files = transfer.files;

@@ -1,16 +1,18 @@
 // ==UserScript==
 // @name         CorporateBenefits Toolkit
 // @namespace    1110101
-// @version      1.2.1
-// @description  Sort and filter offers by discount, fix shop buttons to open directly, auto-accept login disclaimer
+// @version      1.3.0
+// @description  Sort and filter offers by discount, open shop buttons directly without the redirect overlay, auto-accept login disclaimer
 // @author       1110101@oczc.de
 // @match        https://*.mitarbeiterangebote.de/
 // @match        https://*.mitarbeiterangebote.de/overview/*
 // @match        https://*.mitarbeiterangebote.de/search*
 // @match        https://*.mitarbeiterangebote.de/offer/*
+// @match        https://*.mitarbeiterangebote.de/generic-link*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=mitarbeiterangebote.de
 // @grant        GM_addStyle
 // @run-at       document-idle
+// @noframes
 // @license      MIT
 // @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/CorporateBenefits%20Toolkit.user.js
 // @updateURL    https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/CorporateBenefits%20Toolkit.user.js
@@ -19,665 +21,507 @@
 /**
  * README / Features:
  *
- * 1. Ad Blocker: Automatically hides inline advertisement elements.
- * 2. Sorting by Discount: Parses the discount text (e.g. "> 7% abatt") and allows you to sort items by highest or lowest discount across all categories.
- * 3. Dynamic Filtering: Automatically calculates the distribution of discounts, categorizes them into Low/Medium/High tertiles, and allows you to easily filter them.
- * 4. Shop Button Fixer: Modifies "To Shop" buttons on offer pages to bypass the annoying interstitial overlay and open directly in a new tab.
+ * 1. Ad Blocker: Hides banner advertisements (e.g. the skyscraper on category pages).
+ * 2. Sorting by Discount: Parses the discount text (e.g. "< 25% Rabatt") and sorts every offer list by highest or lowest discount.
+ *    Sub-category lists and their "Alle X Angebote anzeigen" collapsing keep working.
+ * 3. Dynamic Filtering: Splits all discounts into Low/Medium/High tertiles and filters offers; empty sections are hidden.
+ * 4. Shop Button Fixer: "Onlineshop" buttons open the shop directly in a new tab, skipping the redirect overlay and its
+ *    "Akzeptieren" step. The site needs a signed redirect URL for this, which is requested on click.
+ * 5. Disclaimer: Auto-accepts the login disclaimer.
  */
 
 (function () {
 	'use strict';
 
-	// Hide ads
+	const LOG_PREFIX = '[CorporateBenefits Toolkit]';
+
+	const SELECTORS = {
+		categoryContent: '.cbg3-category--content',
+		searchContent: '.cbg3-search--offers',
+		listItem: '.cbg3-list-item',
+		discount: '.cbg3-list-item--discount p',
+		subcategory: '.cbg3-category--subcategory',
+		section: '.cbg3-content',
+		contractButton: '.cbg3-contract--button button',
+		shopButton: '.cbg3-icon--shop button[data-href]:not(.cbg3-code-request)'
+	};
+
+	const HIDDEN_LIST_CLASS = 'hidden-list';
+	const TOOLBAR_CLASS = 'cb-discount-controls';
+	const FILTER_TYPES = ['low', 'medium', 'high'];
+
+	const SORT_STATES = {
+		desc: { icon: '↓', label: 'Highest first', next: 'asc' },
+		asc: { icon: '↑', label: 'Lowest first', next: 'off' },
+		off: { icon: '—', label: 'Sort off', next: 'desc' }
+	};
+
+	const state = {
+		sort: 'desc',
+		filter: 'all',
+		bands: null
+	};
+
 	GM_addStyle(`
-		.cbg3-ad, [class*="cbg3-banner"] {
+		.cbg3-ad, .cbg3-banner, .cbg3-banner--right {
+			display: none !important;
+		}
+		.${TOOLBAR_CLASS} {
+			margin: 0 0 10px;
+			padding: 8px;
+			background: #f8f9fa;
+			border: 1px solid #dee2e6;
+			border-radius: 4px;
+			display: flex;
+			gap: 6px;
+			flex-wrap: wrap;
+			align-items: center;
+			font-size: 12px;
+		}
+		.${TOOLBAR_CLASS} .cb-label {
+			font-weight: bold;
+			margin: 0 4px 0 10px;
+		}
+		.${TOOLBAR_CLASS} button {
+			padding: 4px 8px;
+			border: 1px solid var(--cb-color);
+			background: white;
+			color: var(--cb-color);
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 12px;
+			white-space: nowrap;
+			transition: background 0.2s, color 0.2s;
+		}
+		.${TOOLBAR_CLASS} button:hover, .${TOOLBAR_CLASS} button.active {
+			background: var(--cb-color);
+			color: white;
+		}
+		.${TOOLBAR_CLASS} button:disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+		.cb-filtered-out {
 			display: none !important;
 		}
 	`);
 
-	const CONFIG = {
-		selectors: {
-			category: '.cbg3-category',
-			categoryContent: '.cbg3-category--content, .cbg3-search--offers',
-			listItem: '.cbg3-list-item',
-			discountElement: '.cbg3-list-item--discount p',
-			categoryHead: '.cbg3-category--head'
-		},
-		classes: {
-			controlsContainer: 'cb-discount-controls',
-			sortButton: 'cb-sort-btn',
-			filterButton: 'cb-filter-btn',
-			active: 'active'
-		}
-	};
-
-	const SORT_STATES = {
-		desc: { icon: '↓', label: 'Highest first', active: true },
-		asc: { icon: '↑', label: 'Lowest first', active: true },
-		off: { icon: '—', label: 'Sort off', active: false }
-	};
-
-	const GLOBAL_STATE = {
-		sortState: 'desc',
-		filterState: 'all',
-		filterRanges: null
-	};
+	// ---------- Discount parsing ----------
 
 	/**
-     * Parse discount text and return numeric value for sorting
-     * @param {string} discountText - e.g. "< 25% Rabatt", "15% Rabatt", "> 7% Rabatt"
-     * @returns {number}
-     */
-	function parseDiscountValue(discountText) {
-		if (!discountText) {
-			return 0;
-		}
-
-		const text = discountText.replace(/\s*Rabatt\s*$/, '').trim();
-
-		const lessThanMatch = text.match(/^<\s*(\d+)%?$/);
-		if (lessThanMatch) {
-			return parseInt(lessThanMatch[1], 10);
-		}
-
-		const greaterThanMatch = text.match(/^>\s*(\d+)%?$/);
-		if (greaterThanMatch) {
-			return parseInt(greaterThanMatch[1], 10);
-		}
-
-		const exactMatch = text.match(/^(\d+)%?$/);
-		if (exactMatch) {
-			return parseInt(exactMatch[1], 10);
-		}
-
-		const rangeMatch = text.match(/(\d+)%?/);
-		if (rangeMatch) {
-			return parseInt(rangeMatch[1], 10);
-		}
-
-		return 0;
-	}
-
-	/**
-	 * @param {HTMLElement} item
-	 * @returns {number}
+	 * @param {string} text - e.g. "< 25% Rabatt", "15% Rabatt", "> 7% Rabatt"
+	 * @returns {number} 0 when no percentage is found
 	 */
-	function getItemDiscountValue(item) {
-		const discountElement = item.querySelector(CONFIG.selectors.discountElement);
-		if (!discountElement) {
-			return 0;
-		}
+	function parseDiscountValue(text) {
+		const match = text?.match(/(\d+(?:[.,]\d+)?)\s*%/);
+		return match ? parseFloat(match[1].replace(',', '.')) : 0;
+	}
 
-		const discountText = discountElement.textContent.trim();
-		return parseDiscountValue(discountText);
+	/** @param {HTMLElement} item */
+	function getDiscount(item) {
+		if (item.dataset.cbDiscount === undefined) {
+			item.dataset.cbDiscount = parseDiscountValue(item.querySelector(SELECTORS.discount)?.textContent);
+		}
+		return parseFloat(item.dataset.cbDiscount);
+	}
+
+	// ---------- List groups ----------
+
+	function getContainers() {
+		return [...document.querySelectorAll(`${SELECTORS.categoryContent}, ${SELECTORS.searchContent}`)];
 	}
 
 	/**
-     * @param {HTMLElement} contentContainer
-     * @param {boolean} ascending
-     */
-	function sortItemsByDiscount(contentContainer, ascending = false) {
-		if (!contentContainer) {
+	 * Offer lists are the direct parents of list items. A category can hold several (top level + sub-category wrappers).
+	 * @returns {HTMLElement[]}
+	 */
+	function getListGroups() {
+		const groups = new Set();
+		getContainers().forEach(container => {
+			container.querySelectorAll(SELECTORS.listItem).forEach(item => groups.add(item.parentElement));
+		});
+		return [...groups];
+	}
+
+	/** @param {HTMLElement} group */
+	function getGroupItems(group) {
+		return [...group.children].filter(child => child.matches(SELECTORS.listItem));
+	}
+
+	/**
+	 * Remember original order and the "collapsed" page size the site uses (items without .hidden-list).
+	 * @param {HTMLElement} group
+	 */
+	function prepareGroup(group) {
+		const items = getGroupItems(group);
+		items.forEach((item, index) => {
+			item.dataset.cbOriginalOrder ??= index;
+		});
+
+		if (group.dataset.cbPageSize === undefined) {
+			const hiddenCount = items.filter(item => item.classList.contains(HIDDEN_LIST_CLASS)).length;
+			group.dataset.cbPageSize = hiddenCount > 0 ? items.length - hiddenCount : -1;
+		}
+	}
+
+	/** @param {HTMLElement} group */
+	function sortGroup(group) {
+		const items = getGroupItems(group);
+		if (items.length < 2) {
 			return;
 		}
 
-		const items = Array.from(contentContainer.querySelectorAll(CONFIG.selectors.listItem));
+		const byOriginal = (a, b) => a.dataset.cbOriginalOrder - b.dataset.cbOriginalOrder;
+		const compare = {
+			desc: (a, b) => getDiscount(b) - getDiscount(a) || byOriginal(a, b),
+			asc: (a, b) => getDiscount(a) - getDiscount(b) || byOriginal(a, b),
+			off: byOriginal
+		}[state.sort];
 
-		const offerItems = items.filter(item => !item.classList.contains('cbg3-ad'));
+		// Re-insert in place so siblings like the sub-category "show all" buttons stay after the list
+		const anchor = items.at(-1).nextSibling;
+		items.sort(compare).forEach(item => group.insertBefore(item, anchor));
+	}
 
-		offerItems.sort((a, b) => {
-			const valueA = getItemDiscountValue(a);
-			const valueB = getItemDiscountValue(b);
-
-			if (ascending) {
-				return valueA - valueB;
-			} else {
-				return valueB - valueA;
-			}
-		});
-
-		offerItems.forEach(item => {
-			contentContainer.appendChild(item);
-		});
+	/** @param {HTMLElement} item */
+	function matchesFilter(item) {
+		if (state.filter === 'all' || !state.bands) {
+			return true;
+		}
+		const value = getDiscount(item);
+		return state.bands[state.filter].includes(value);
 	}
 
 	/**
-	 * @param {HTMLElement} contentContainer
-	 * @param {string} filterType - 'all', 'high', 'medium', 'low'
+	 * Apply filter and re-assign the site's collapse classes by position, so a collapsed list shows the top offers.
+	 * @param {HTMLElement} group
+	 * @returns {number} number of visible-matching items
 	 */
-	function filterItemsByDiscount(contentContainer, filterType) {
-		if (!contentContainer) {
-			return;
-		}
-
-		const items = contentContainer.querySelectorAll(CONFIG.selectors.listItem);
-		const ranges = GLOBAL_STATE.filterRanges;
+	function layoutGroup(group) {
+		const items = getGroupItems(group);
+		const pageSize = parseInt(group.dataset.cbPageSize, 10);
+		const isCollapsed = pageSize > 0 && items.some(item => item.classList.contains(HIDDEN_LIST_CLASS));
+		let shown = 0;
 
 		items.forEach(item => {
-			if (item.classList.contains('cbg3-ad')) {
-				item.style.display = '';
-				return;
+			const matches = matchesFilter(item);
+			item.classList.toggle('cb-filtered-out', !matches);
+			if (isCollapsed) {
+				item.classList.toggle(HIDDEN_LIST_CLASS, !matches || shown >= pageSize);
 			}
-
-			const discountValue = getItemDiscountValue(item);
-			let show = true;
-
-			if (filterType === 'all') {
-				show = true;
-			} else if (ranges && filterType in ranges) {
-				const [min, max] = ranges[filterType];
-				if (filterType === 'low') {
-					show = discountValue >= min && discountValue <= max;
-				} else if (filterType === 'medium') {
-					show = discountValue > ranges.low[1] && discountValue <= max;
-				} else if (filterType === 'high') {
-					show = discountValue > ranges.medium[1] && discountValue <= max;
-				}
+			if (matches) {
+				shown++;
 			}
+		});
 
-			item.style.display = show ? '' : 'none';
+		return shown;
+	}
+
+	/** Hide sub-categories and whole category sections without any matching offer */
+	function updateEmptySections() {
+		document.querySelectorAll(SELECTORS.subcategory).forEach(subcategory => {
+			const hasMatch = [...subcategory.querySelectorAll(SELECTORS.listItem)].some(matchesFilter);
+			subcategory.classList.toggle('cb-filtered-out', !hasMatch);
+		});
+
+		document.querySelectorAll(SELECTORS.categoryContent).forEach(content => {
+			const section = content.closest(SELECTORS.section) ?? content;
+			const items = [...content.querySelectorAll(SELECTORS.listItem)];
+			section.classList.toggle('cb-filtered-out', items.length > 0 && !items.some(matchesFilter));
 		});
 	}
 
+	function applyAll() {
+		getListGroups().forEach(group => {
+			prepareGroup(group);
+			sortGroup(group);
+			layoutGroup(group);
+		});
+		updateEmptySections();
+		updateToolbar();
+	}
+
+	// ---------- Filter bands ----------
+
 	/**
-	 * Create control buttons for a category
-	 * @returns {HTMLElement}
+	 * Split all distinct discount values into three bands with roughly equal offer counts.
+	 * @returns {{ low: number[], medium: number[], high: number[] } | null} sorted distinct values per band
 	 */
-	function createControlButtons() {
-		const controlsContainer = document.createElement('div');
-		controlsContainer.className = CONFIG.classes.controlsContainer;
-		controlsContainer.style.cssText = `
-            margin: 10px 0;
-            padding: 8px;
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            align-items: center;
-        `;
+	function calculateBands() {
+		const values = getListGroups()
+			.flatMap(getGroupItems)
+			.map(getDiscount)
+			.filter(value => value > 0)
+			.sort((a, b) => a - b);
 
-		// Sort toggle button with 3 states (global — affects all categories at once)
-		const sortBtn = createSortToggleButton();
-
-		const filterLabel = document.createElement('span');
-		filterLabel.textContent = 'Filter:';
-		filterLabel.style.fontWeight = 'bold';
-		filterLabel.style.marginLeft = '10px';
-		filterLabel.style.marginRight = '4px';
-		filterLabel.style.fontSize = '12px';
-
-		const filterAllBtn = createButton('All', () => {
-			GLOBAL_STATE.filterState = 'all';
-			applyFilterToAllCategories();
-			updateAllFilterButtons('all');
-		}, 'filter', 'all');
-		filterAllBtn.classList.add(CONFIG.classes.active);
-		filterAllBtn.style.background = '#28a745';
-		filterAllBtn.style.color = 'white';
-
-		// Create filter buttons with dynamic labels (updated after ranges are calculated)
-		const ranges = GLOBAL_STATE.filterRanges;
-		let lowLabel = 'Low';
-		let mediumLabel = 'Medium';
-		let highLabel = 'High';
-
-		if (ranges) {
-			lowLabel = `${Math.round(ranges.low[0])}-${Math.round(ranges.low[1])}%`;
-			mediumLabel = `${Math.round(ranges.medium[0])}-${Math.round(ranges.medium[1])}%`;
-			highLabel = `${Math.round(ranges.high[0])}-${Math.round(ranges.high[1])}%`;
+		if (values.length === 0) {
+			return null;
 		}
 
-		const filterLowBtn = createButton(lowLabel, () => {
-			GLOBAL_STATE.filterState = 'low';
-			applyFilterToAllCategories();
-			updateAllFilterButtons('low');
-		}, 'filter', 'low');
+		const lowMax = values[Math.floor(values.length / 3)];
+		const mediumMax = values[Math.floor((values.length * 2) / 3)];
+		const distinct = [...new Set(values)];
 
-		const filterMediumBtn = createButton(mediumLabel, () => {
-			GLOBAL_STATE.filterState = 'medium';
-			applyFilterToAllCategories();
-			updateAllFilterButtons('medium');
-		}, 'filter', 'medium');
-
-		const filterHighBtn = createButton(highLabel, () => {
-			GLOBAL_STATE.filterState = 'high';
-			applyFilterToAllCategories();
-			updateAllFilterButtons('high');
-		}, 'filter', 'high');
-
-		controlsContainer.appendChild(sortBtn);
-		controlsContainer.appendChild(filterLabel);
-		controlsContainer.appendChild(filterAllBtn);
-		controlsContainer.appendChild(filterLowBtn);
-		controlsContainer.appendChild(filterMediumBtn);
-		controlsContainer.appendChild(filterHighBtn);
-
-		return controlsContainer;
-	}
-
-	/**
-	 * Sort toggle button with 3 states, shared across all category toolbars.
-	 * @returns {HTMLElement}
-	 */
-	function createSortToggleButton() {
-		const button = document.createElement('button');
-		const baseColor = '#007bff';
-		button.dataset.buttonType = 'sort';
-
-		const updateButtonUI = () => {
-			const stateInfo = SORT_STATES[GLOBAL_STATE.sortState];
-			button.textContent = `${stateInfo.icon} ${stateInfo.label}`;
-
-			if (stateInfo.active) {
-				button.style.background = baseColor;
-				button.style.color = 'white';
-				button.style.borderColor = baseColor;
-			} else {
-				button.style.background = 'white';
-				button.style.color = baseColor;
-				button.style.borderColor = baseColor;
-			}
+		return {
+			low: distinct.filter(value => value <= lowMax),
+			medium: distinct.filter(value => value > lowMax && value <= mediumMax),
+			high: distinct.filter(value => value > mediumMax)
 		};
-
-		button.style.cssText = `
-            padding: 4px 8px;
-            border: 1px solid ${baseColor};
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: all 0.2s;
-            white-space: nowrap;
-        `;
-
-		button.addEventListener('click', () => {
-			const currentState = GLOBAL_STATE.sortState;
-			let newState;
-
-			// Cycle: desc -> asc -> off -> desc
-			if (currentState === 'desc') {
-				newState = 'asc';
-			} else if (currentState === 'asc') {
-				newState = 'off';
-			} else {
-				newState = 'desc';
-			}
-
-			GLOBAL_STATE.sortState = newState;
-			applySortToAllCategories();
-			updateAllSortButtons();
-		});
-
-		button.addEventListener('mouseenter', () => {
-			if (!SORT_STATES[GLOBAL_STATE.sortState].active) {
-				button.style.background = baseColor;
-				button.style.color = 'white';
-			}
-		});
-
-		button.addEventListener('mouseleave', () => {
-			updateButtonUI();
-		});
-
-		updateButtonUI();
-
-		return button;
 	}
+
+	/** @param {number[]} values */
+	function formatBand(values) {
+		if (values.length === 0) {
+			return '–';
+		}
+		const [min] = values;
+		const max = values.at(-1);
+		return min === max ? `${min}%` : `${min}–${max}%`;
+	}
+
+	// ---------- Toolbar ----------
 
 	/**
 	 * @param {string} text
+	 * @param {string} color
 	 * @param {Function} onClick
-	 * @param {string} buttonType - 'sort' or 'filter'
-	 * @param {string} filterType - 'all', 'high', 'medium', 'low'
-	 * @returns {HTMLElement}
 	 */
-	function createButton(text, onClick, buttonType, filterType = null) {
+	function createButton(text, color, onClick) {
 		const button = document.createElement('button');
+		button.type = 'button';
 		button.textContent = text;
-		button.dataset.buttonType = buttonType;
-		if (filterType) {
-			button.dataset.filterType = filterType;
-		}
-
-		const baseColor = buttonType === 'filter' ? '#28a745' : '#007bff';
-
-		button.style.cssText = `
-            padding: 4px 8px;
-            border: 1px solid ${baseColor};
-            background: white;
-            color: ${baseColor};
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: all 0.2s;
-            white-space: nowrap;
-        `;
-
-		button.addEventListener('mouseenter', () => {
-			if (!button.classList.contains(CONFIG.classes.active)) {
-				button.style.background = baseColor;
-				button.style.color = 'white';
-			}
-		});
-
-		button.addEventListener('mouseleave', () => {
-			if (!button.classList.contains(CONFIG.classes.active)) {
-				button.style.background = 'white';
-				button.style.color = baseColor;
-			}
-		});
-
+		button.style.setProperty('--cb-color', color);
 		button.addEventListener('click', onClick);
 		return button;
 	}
 
+	function createToolbar() {
+		const toolbar = document.createElement('div');
+		toolbar.className = TOOLBAR_CLASS;
 
-	/**
-	 * Calculate dynamic filter ranges based on all discount values across all categories.
-	 * @returns {{ high: [number, number], medium: [number, number], low: [number, number] }}
-	 */
-	function calculateFilterRanges() {
-		const allDiscounts = [];
+		const sortButton = createButton('', '#007bff', () => {
+			state.sort = SORT_STATES[state.sort].next;
+			applyAll();
+		});
+		sortButton.dataset.cbRole = 'sort';
 
-		const contentContainers = document.querySelectorAll(CONFIG.selectors.categoryContent);
-		contentContainers.forEach(contentContainer => {
-			const items = contentContainer.querySelectorAll(CONFIG.selectors.listItem);
-			items.forEach(item => {
-				if (item.classList.contains('cbg3-ad')) {
-					return;
-				}
-				const discountValue = getItemDiscountValue(item);
-				if (discountValue > 0) {
-					allDiscounts.push(discountValue);
-				}
+		const label = document.createElement('span');
+		label.className = 'cb-label';
+		label.textContent = 'Filter:';
+
+		toolbar.append(sortButton, label);
+
+		['all', ...FILTER_TYPES].forEach(filterType => {
+			const button = createButton(filterType === 'all' ? 'All' : filterType, '#28a745', () => {
+				state.filter = filterType;
+				applyAll();
 			});
+			button.dataset.cbFilter = filterType;
+			toolbar.append(button);
 		});
 
-		if (allDiscounts.length === 0) {
-			return {
-				high: [15, Infinity],
-				medium: [10, 15],
-				low: [0, 10]
-			};
+		return toolbar;
+	}
+
+	function updateToolbar() {
+		const toolbar = document.querySelector(`.${TOOLBAR_CLASS}`);
+		if (!toolbar) {
+			return;
 		}
 
-		allDiscounts.sort((a, b) => a - b);
+		const sortInfo = SORT_STATES[state.sort];
+		const sortButton = toolbar.querySelector('[data-cb-role="sort"]');
+		sortButton.textContent = `${sortInfo.icon} ${sortInfo.label}`;
+		sortButton.classList.toggle('active', state.sort !== 'off');
 
-		const [min] = allDiscounts;
-		const max = allDiscounts[allDiscounts.length - 1];
-
-		// Split into three equal bands (tertiles)
-		const tertile1Index = Math.floor(allDiscounts.length / 3);
-		const tertile2Index = Math.floor((allDiscounts.length * 2) / 3);
-
-		const tertile1 = allDiscounts[tertile1Index];
-		const tertile2 = allDiscounts[tertile2Index];
-
-		return {
-			low: [min, tertile1],
-			medium: [tertile1, tertile2],
-			high: [tertile2, max]
-		};
-	}
-
-	function applySortToAllCategories() {
-		const contentContainers = document.querySelectorAll(CONFIG.selectors.categoryContent);
-		contentContainers.forEach(contentContainer => {
-			if (GLOBAL_STATE.sortState === 'desc') {
-				sortItemsByDiscount(contentContainer, false);
-			} else if (GLOBAL_STATE.sortState === 'asc') {
-				sortItemsByDiscount(contentContainer, true);
-			} else {
-				// Restore original DOM order using stored data-original-order
-				const items = Array.from(contentContainer.querySelectorAll(CONFIG.selectors.listItem));
-				items.sort((a, b) => {
-					const idA = parseInt(a.dataset.originalOrder, 10) || 0;
-					const idB = parseInt(b.dataset.originalOrder, 10) || 0;
-					return idA - idB;
-				});
-				items.forEach(item => {
-					contentContainer.appendChild(item);
-				});
+		toolbar.querySelectorAll('[data-cb-filter]').forEach(button => {
+			const { cbFilter } = button.dataset;
+			button.classList.toggle('active', cbFilter === state.filter);
+			if (cbFilter !== 'all') {
+				const values = state.bands?.[cbFilter] ?? [];
+				button.textContent = formatBand(values);
+				button.disabled = values.length === 0;
 			}
 		});
 	}
 
-	function applyFilterToAllCategories() {
-		const contentContainers = document.querySelectorAll(CONFIG.selectors.categoryContent);
-		contentContainers.forEach(contentContainer => {
-			filterItemsByDiscount(contentContainer, GLOBAL_STATE.filterState);
-		});
-	}
-
-	function updateAllSortButtons() {
-		const allSortButtons = document.querySelectorAll('button[data-button-type="sort"]');
-		const stateInfo = SORT_STATES[GLOBAL_STATE.sortState];
-		const baseColor = '#007bff';
-
-		allSortButtons.forEach(btn => {
-			btn.textContent = `${stateInfo.icon} ${stateInfo.label}`;
-			if (stateInfo.active) {
-				btn.style.background = baseColor;
-				btn.style.color = 'white';
-				btn.style.borderColor = baseColor;
-			} else {
-				btn.style.background = 'white';
-				btn.style.color = baseColor;
-				btn.style.borderColor = baseColor;
-			}
-		});
-	}
-
-	/**
-	 * @param {string} filterType - The active filter type
-	 */
-	function updateAllFilterButtons(filterType) {
-		const allContainers = document.querySelectorAll(`.${CONFIG.classes.controlsContainer}`);
-		const ranges = GLOBAL_STATE.filterRanges;
-
-		allContainers.forEach(container => {
-			const filterButtons = container.querySelectorAll('button[data-button-type="filter"]');
-			const baseColor = '#28a745';
-
-			filterButtons.forEach(btn => {
-				const btnFilterType = btn.dataset.filterType;
-				const isActive = btnFilterType === filterType;
-
-				if (ranges && btnFilterType && btnFilterType !== 'all') {
-					const [min, max] = ranges[btnFilterType];
-					btn.textContent = `${Math.round(min)}-${Math.round(max)}%`;
-				}
-
-				btn.classList.toggle(CONFIG.classes.active, isActive);
-				if (isActive) {
-					btn.style.background = baseColor;
-					btn.style.color = 'white';
-					btn.style.borderColor = baseColor;
-				} else {
-					btn.style.background = 'white';
-					btn.style.color = baseColor;
-					btn.style.borderColor = baseColor;
-				}
-			});
-		});
-	}
-
-	function initializeAllCategories() {
-		const categoryContainers = document.querySelectorAll(CONFIG.selectors.categoryContent);
-
-		// Recalculate filter ranges if not yet done or if new categories were added
-		const needsRecalculation = !GLOBAL_STATE.filterRanges ||
-			Array.from(categoryContainers).some(cc => {
-				const prevSibling = cc.previousElementSibling;
-				return !prevSibling?.classList?.contains(CONFIG.classes.controlsContainer);
-			});
-
-		if (needsRecalculation) {
-			GLOBAL_STATE.filterRanges = calculateFilterRanges();
+	function ensureToolbar() {
+		if (document.querySelector(`.${TOOLBAR_CLASS}`)) {
+			return;
 		}
 
-		categoryContainers.forEach(contentContainer => {
-			const items = contentContainer.querySelectorAll(CONFIG.selectors.listItem);
-			if (items.length === 0) {
-				return;
-			}
-
-			items.forEach((item, index) => {
-				if (!item.dataset.originalOrder) {
-					item.dataset.originalOrder = index;
-				}
-			});
-
-			if (contentContainer.previousElementSibling?.classList?.contains(CONFIG.classes.controlsContainer)) {
-				return;
-			}
-
-			const categoryHead = contentContainer.previousElementSibling;
-			const controls = createControlButtons();
-
-			if (categoryHead && categoryHead.classList.contains('cbg3-category--head')) {
-				categoryHead.insertAdjacentElement('afterend', controls);
-			} else {
-				contentContainer.insertAdjacentElement('beforebegin', controls);
-			}
-
-			if (GLOBAL_STATE.sortState === 'desc') {
-				sortItemsByDiscount(contentContainer, false);
-			} else if (GLOBAL_STATE.sortState === 'asc') {
-				sortItemsByDiscount(contentContainer, true);
-			}
-			filterItemsByDiscount(contentContainer, GLOBAL_STATE.filterState);
-		});
+		const searchContent = document.querySelector(SELECTORS.searchContent);
+		const firstCategory = document.querySelector(SELECTORS.categoryContent);
+		const anchor = searchContent ?? firstCategory?.closest(SELECTORS.section) ?? firstCategory;
+		anchor?.insertAdjacentElement('beforebegin', createToolbar());
 	}
 
-	function waitForContent() {
-		let reinitTimer = null;
-		const observer = new MutationObserver((mutations) => {
-			let shouldReinitialize = false;
+	function initOfferLists() {
+		if (getListGroups().length === 0) {
+			return;
+		}
+		state.bands = calculateBands();
+		if (state.filter !== 'all' && !state.bands?.[state.filter]?.length) {
+			state.filter = 'all';
+		}
+		ensureToolbar();
+		applyAll();
+	}
 
-			mutations.forEach((mutation) => {
-				if (mutation.type === 'childList') {
-					mutation.addedNodes.forEach((node) => {
-						if (node.nodeType === Node.ELEMENT_NODE) {
-							if (node.classList?.contains('cbg3-category--content') ||
-								node.classList?.contains('cbg3-search--offers') ||
-								node.querySelector?.('.cbg3-category--content') ||
-								node.querySelector?.('.cbg3-search--offers')) {
-								shouldReinitialize = true;
-							}
-						}
-					});
+	function watchOfferLists() {
+		let timer = null;
+		const isListNode = node => node.nodeType === Node.ELEMENT_NODE &&
+			(node.matches(`${SELECTORS.categoryContent}, ${SELECTORS.searchContent}`) ||
+				node.querySelector(`${SELECTORS.categoryContent}, ${SELECTORS.searchContent}`));
+
+		const observer = new MutationObserver(mutations => {
+			if (!mutations.some(mutation => [...mutation.addedNodes].some(isListNode))) {
+				return;
+			}
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				try {
+					initOfferLists();
+				} catch (error) {
+					console.error(LOG_PREFIX, 'offer list init failed', error);
 				}
-			});
+			}, 100);
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
 
-			if (shouldReinitialize) {
-				clearTimeout(reinitTimer);
-				reinitTimer = setTimeout(() => {
-					try {
-						initializeAllCategories();
-					} catch (error) {
-						console.error('[CorporateBenefits Toolkit] init failed', error);
-					}
-				}, 100);
+		// The site re-collapses sub-category lists by its original item references, so re-apply our order afterwards
+		document.addEventListener('click', event => {
+			const group = event.target.closest(SELECTORS.contractButton)
+				?.closest(SELECTORS.subcategory)
+				?.querySelector(SELECTORS.listItem)?.parentElement;
+			if (group) {
+				setTimeout(() => layoutGroup(group), 0);
 			}
 		});
 
-		observer.observe(document.body, {
-			childList: true,
-			subtree: true
-		});
-
-		// Small delay to ensure DOM is ready
-		setTimeout(() => {
-			initializeAllCategories();
-		}, 500);
+		try {
+			initOfferLists();
+		} catch (error) {
+			console.error(LOG_PREFIX, 'offer list init failed', error);
+		}
 	}
+
+	// ---------- Shop buttons ----------
 
 	/**
-	 * Fix shop buttons on offer pages to link directly without redirect overlay
+	 * The shop link only works with a signed redirect URL as referrer. The site gets it from /get-iframe-link and shows
+	 * it inside an overlay iframe; we open it in a new tab instead, where handleGenericLinkPage() forwards to the shop.
+	 * @param {string} shopLink - the raw data-href of the shop button
 	 */
+	async function openShop(shopLink) {
+		const win = window.open('about:blank', '_blank');
+		try {
+			const response = await fetch('/get-iframe-link', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams({ link: shopLink }).toString()
+			});
+			if (!response.ok) {
+				throw new Error(`HTTP ${response.status}`);
+			}
+			const signedUrl = new URL((await response.text()).trim(), location.href).href;
+			if (win) {
+				win.location.href = signedUrl;
+			} else {
+				location.href = signedUrl;
+			}
+		} catch (error) {
+			console.error(LOG_PREFIX, 'could not get signed shop link', error);
+			win?.close();
+		}
+	}
+
 	function fixShopButtons() {
-		const shopButtons = document.querySelectorAll('.cbg3-icon--shop button[data-href]:not(.cbg3-code-request)');
-
-		shopButtons.forEach(button => {
-			const url = button.getAttribute('data-href');
-			if (!url) {
+		document.querySelectorAll(SELECTORS.shopButton).forEach(button => {
+			const shopLink = button.getAttribute('data-href');
+			if (!shopLink) {
 				return;
 			}
 
-			const parentDiv = button.closest('.cbg3-button--standard');
-			if (parentDiv) {
-				parentDiv.classList.remove('cbg3-overlay--open');
-				parentDiv.removeAttribute('data-overlay-type');
-				parentDiv.removeAttribute('data-overlay-id');
+			const wrapper = button.closest('.cbg3-button--standard');
+			if (wrapper) {
+				wrapper.classList.remove('cbg3-overlay--open');
+				wrapper.removeAttribute('data-overlay-type');
+				wrapper.removeAttribute('data-overlay-id');
 			}
 
 			const link = document.createElement('a');
-			link.href = url;
-			link.target = '_blank';
-			link.rel = 'noopener noreferrer';
+			link.href = shopLink;
 			link.className = button.className;
-			while (button.firstChild) {
-				link.appendChild(button.firstChild);
-			}
+			link.append(...button.childNodes);
+
+			const handleOpen = event => {
+				if (event.type === 'auxclick' && event.button !== 1) {
+					return;
+				}
+				event.preventDefault();
+				event.stopPropagation();
+				openShop(shopLink);
+			};
+			link.addEventListener('click', handleOpen);
+			link.addEventListener('auxclick', handleOpen);
 
 			button.replaceWith(link);
 		});
 	}
 
-	function waitForShopButtons() {
-		let fixTimer = null;
-		const observer = new MutationObserver((mutations) => {
-			let shouldReinitialize = false;
-
-			mutations.forEach((mutation) => {
-				if (mutation.type === 'childList') {
-					mutation.addedNodes.forEach((node) => {
-						if (node.nodeType === Node.ELEMENT_NODE) {
-							if (node.classList?.contains('cbg3-salesoption') ||
-								node.querySelector?.('.referrerShopButton')) {
-								shouldReinitialize = true;
-							}
-						}
-					});
-				}
-			});
-
-			if (shouldReinitialize) {
-				clearTimeout(fixTimer);
-				fixTimer = setTimeout(() => {
-					try {
-						fixShopButtons();
-					} catch (error) {
-						console.error('[CorporateBenefits Toolkit] shop button fix failed', error);
-					}
-				}, 100);
+	function watchShopButtons() {
+		let timer = null;
+		const observer = new MutationObserver(mutations => {
+			const isButtonNode = node => node.nodeType === Node.ELEMENT_NODE &&
+				(node.matches(SELECTORS.shopButton) || node.querySelector(SELECTORS.shopButton));
+			const hasNewButton = mutations.some(mutation => [...mutation.addedNodes].some(isButtonNode));
+			if (!hasNewButton) {
+				return;
 			}
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				try {
+					fixShopButtons();
+				} catch (error) {
+					console.error(LOG_PREFIX, 'shop button fix failed', error);
+				}
+			}, 100);
 		});
+		observer.observe(document.body, { childList: true, subtree: true });
 
-		observer.observe(document.body, {
-			childList: true,
-			subtree: true
-		});
-
-		// Small delay to ensure DOM is ready
-		setTimeout(() => {
-			fixShopButtons();
-		}, 500);
+		fixShopButtons();
 	}
+
+	/**
+	 * Signed redirect page opened by openShop(): do what its "Akzeptieren" button does, in the same tab.
+	 * The shop link checks that the referrer is the signed URL without the "link" parameter.
+	 */
+	function handleGenericLinkPage() {
+		const url = new URL(location.href);
+		const shopLink = url.searchParams.get('link');
+		if (!shopLink || !url.searchParams.has('sig')) {
+			return;
+		}
+
+		url.searchParams.delete('link');
+		url.searchParams.set('history', '1');
+		history.replaceState({}, '', url.href);
+		location.href = shopLink;
+	}
+
+	// ---------- Disclaimer ----------
 
 	function dismissDisclaimer() {
 		const tryClick = () => {
-			const submitBtn = document.querySelector('#cbg3-overlay--disclaimer #cbg3-submit');
-			if (submitBtn) {
-				submitBtn.click();
-				return true;
-			}
-			return false;
+			const submitButton = document.querySelector('#cbg3-overlay--disclaimer #cbg3-submit');
+			submitButton?.click();
+			return Boolean(submitButton);
 		};
 
-		if (tryClick()) { return; }
+		if (tryClick()) {
+			return;
+		}
 
 		const observer = new MutationObserver(() => {
 			if (tryClick()) {
@@ -689,14 +533,21 @@
 		setTimeout(() => observer.disconnect(), 30000);
 	}
 
-	const currentPath = window.location.pathname;
+	// ---------- Init ----------
+
+	const path = location.pathname;
+
+	if (path.startsWith('/generic-link')) {
+		handleGenericLinkPage();
+		return;
+	}
 
 	dismissDisclaimer();
 
-	if (currentPath.includes('/overview/') || currentPath.includes('/search')) {
-		waitForContent();
-	} else if (currentPath.includes('/offer/')) {
-		waitForShopButtons();
+	if (path.startsWith('/overview/') || path.startsWith('/search')) {
+		watchOfferLists();
+	} else if (path.startsWith('/offer/')) {
+		watchShopButtons();
 	}
 
 })();

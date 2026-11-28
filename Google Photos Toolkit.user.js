@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Google Photos Triage
+// @name         Google Photos Toolkit
 // @namespace    1110101
-// @version      1.0.0
+// @version      1.0.1
 // @description  Triage mode for Google Photos: go through photos one by one and keep or trash each with large buttons or the keyboard. Resumes where you left off
 // @author       1110101@oczc.de
 // @match        https://photos.google.com/*
@@ -12,8 +12,8 @@
 // @run-at       document-idle
 // @noframes
 // @license      MIT
-// @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Google%20Photos%20Triage.user.js
-// @updateURL    https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Google%20Photos%20Triage.user.js
+// @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Google%20Photos%20Toolkit.user.js
+// @updateURL    https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Google%20Photos%20Toolkit.user.js
 // ==/UserScript==
 
 /*
@@ -30,7 +30,7 @@
 
 	// ───────────────────────── Constants ─────────────────────────
 
-	const LOG_PREFIX = '[GP Triage]';
+	const LOG_PREFIX = '[GP Toolkit]';
 	const PHOTO_PATH = /\/photo\/[^/]+\/?$/;
 	const STORE_RESUME = 'resume';
 	const STORE_STATS = 'stats';

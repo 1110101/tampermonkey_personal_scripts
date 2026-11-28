@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         MyDealz Ignore Helper
+// @name         MyDealz Toolkit
 // @namespace    1110101
-// @version      4.4.2
+// @version      4.4.3
 // @description  Ignore deals by keyword or manually, track read deals with visual markers
 // @author       1110101@oczc.de
 // @match        https://www.mydealz.de/*

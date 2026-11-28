@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Paste to Upload
 // @namespace    1110101
-// @version      1.0.2
-// @description  Paste screenshots and copied files from the clipboard into the file upload field under the mouse pointer. Converts to JPEG or PDF if the field requires it.
+// @version      1.1.0
+// @description  Ctrl+Shift+V pastes screenshots and copied files from the clipboard into the file upload field under the mouse pointer. Converts to JPEG or PDF if the field requires it.
 // @author       1110101@oczc.de
 // @match        *://*/*
 // @exclude      https://*.reddit.com/*
@@ -28,6 +28,7 @@
 	].join(';');
 
 	let hoveredElement = null;
+	let isShiftPaste = false;
 
 	// --- Target lookup ---
 
@@ -183,6 +184,24 @@
 		return new File([pdf], `${baseName}.pdf`, { type: 'application/pdf' });
 	}
 
+	// Ctrl+Shift+V pastes as plain text, so Chromium strips files from clipboardData; read images directly instead
+	async function readClipboardImages() {
+		try {
+			const files = [];
+			for (const item of await navigator.clipboard.read()) {
+				const type = item.types.find(itemType => itemType.startsWith('image/'));
+				if (type) {
+					const blob = await item.getType(type);
+					files.push(new File([blob], `image.${type.split('/')[1]}`, { type }));
+				}
+			}
+			return files;
+		} catch (error) {
+			console.warn('[Paste to Upload] Clipboard read failed', error);
+			return [];
+		}
+	}
+
 	// --- Delivery ---
 
 	function showToast(text) {
@@ -220,34 +239,45 @@
 		hoveredElement = event.composedPath()[0] || event.target;
 	}
 
+	// The paste event carries no modifier state, so remember whether Shift was held when V was pressed
+	function handleKeyDown(event) {
+		isShiftPaste = event.shiftKey && (event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'v';
+	}
+
 	async function handlePaste(event) {
-		if (event.defaultPrevented) {
-			return;
-		}
-		const files = Array.from(event.clipboardData?.files || []);
-		if (!files.length) {
+		const isArmed = isShiftPaste;
+		isShiftPaste = false;
+		if (!isArmed || event.defaultPrevented) {
 			return;
 		}
 		const activeElement = getDeepActiveElement();
 		if (activeElement?.isContentEditable) {
 			return;
 		}
-		if (activeElement?.matches?.('input, textarea') && event.clipboardData.types.includes('text/plain')) {
+		if (activeElement?.matches?.('input, textarea') && event.clipboardData?.types.includes('text/plain')) {
 			return;
 		}
 
 		const input = findFileInput();
+		if (!input && !hoveredElement?.isConnected) {
+			return;
+		}
+		// Must happen before the first await, the dropTarget is captured for the same reason
+		event.preventDefault();
+		const dropTarget = hoveredElement;
+		const eventFiles = Array.from(event.clipboardData?.files || []);
+		const files = eventFiles.length ? eventFiles : await readClipboardImages();
+		if (!files.length) {
+			showToast('Clipboard contains no image or file');
+			return;
+		}
+
 		if (!input) {
-			if (!hoveredElement?.isConnected) {
-				return;
-			}
-			event.preventDefault();
-			simulateDrop(hoveredElement, files);
+			simulateDrop(dropTarget, files);
 			showToast('No upload field found, tried a drop on the element under the mouse');
 			return;
 		}
 
-		event.preventDefault();
 		try {
 			const fittedFiles = (await Promise.all(files.map(file => fitFileToInput(file, input)))).filter(Boolean);
 			if (!fittedFiles.length) {
@@ -263,6 +293,7 @@
 	}
 
 	window.addEventListener('mouseover', handleMouseOver, { capture: true, passive: true });
+	window.addEventListener('keydown', handleKeyDown, { capture: true, passive: true });
 	// Bubble phase on window: pages with their own paste handling call preventDefault first and win
 	window.addEventListener('paste', handlePaste);
 })();

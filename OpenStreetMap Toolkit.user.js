@@ -1,16 +1,16 @@
 // ==UserScript==
-// @name         OpenStreetMap Direktlinks
+// @name         OpenStreetMap Toolkit
 // @namespace    1110101
-// @version      6.3.1
-// @description  Fügt Direktlinks zu Google Maps, Google Earth und OpenRailwayMap in OpenStreetMap hinzu.
+// @version      6.3.2
+// @description  Adds direct links to Google Maps, Google Earth and OpenRailwayMap on OpenStreetMap
 // @author       1110101@oczc.de
 // @match        *://www.openstreetmap.org/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=openstreetmap.org
 // @grant        none
 // @run-at       document-idle
 // @license      MIT
-// @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/OpenStreetMap%20Direktlinks.user.js
-// @updateURL    https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/OpenStreetMap%20Direktlinks.user.js
+// @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/OpenStreetMap%20Toolkit.user.js
+// @updateURL    https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/OpenStreetMap%20Toolkit.user.js
 // ==/UserScript==
 
 (function () {

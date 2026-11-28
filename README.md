@@ -13,11 +13,11 @@ Various userscripts for enhancing web browsing experience on external sites.
 | CorporateBenefits Toolkit | mitarbeiterangebote.de | Sort and filter deals by discount, direct shop links, skips the login disclaimer |
 | MitarbeiterVorteile Toolkit | mitarbeitervorteile.de | Sort and filter offers by discount, real links for new tabs, remembers sort and page |
 | Kleinanzeigen Toolkit | kleinanzeigen.de | Saves ad texts and images as templates for quick reposting |
-| MyDealz Ignore Toolkit | mydealz.de | Hides deals by keyword or manually, marks deals already seen |
+| MyDealz Toolkit | mydealz.de | Hides deals by keyword or manually, marks deals already seen |
 | PAYBACK Coupon Activator | payback.de | Activates all eCoupons with pause/stop, rate limit backoff and human-like delays, shows the real savings per coupon |
-| Google Photos Triage | photos.google.com | Keep, trash or archive photos one by one with big buttons or the keyboard, with undo and resume |
+| Google Photos Toolkit | photos.google.com | Keep, trash or archive photos one by one with big buttons or the keyboard, with undo and resume |
 | Reddit highlight new comments | reddit.com | Highlights comments posted since your last visit |
-| Paste to Upload | any | Ctrl+V pastes clipboard screenshots and files into the upload field under the mouse, converts to JPEG or PDF if required |
+| Paste to Upload | any | Ctrl+Shift+V pastes clipboard screenshots and files into the upload field under the mouse, converts to JPEG or PDF if required |
 | Zoomout with right click | any | Right click zooms out on Leaflet and OpenLayers maps |
 
 ## Installation

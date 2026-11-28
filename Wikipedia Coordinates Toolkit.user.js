@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Wikipedia Koordinaten Direktlinks
+// @name         Wikipedia Coordinates Toolkit
 // @namespace    1110101
-// @version      1.2.0
-// @description  Fügt Direktlinks zu Google Maps, Google Earth, OpenRailwayMap und OpenStreetMap bei den Wikipedia-Koordinaten hinzu.
+// @version      1.2.1
+// @description  Adds direct links to Google Maps, Google Earth, OpenRailwayMap and OpenStreetMap next to Wikipedia coordinates
 // @author       1110101@oczc.de
 // @match        *://*.wikipedia.org/wiki/*
 // @match        *://*.wikipedia.org/w/index.php*
@@ -10,8 +10,8 @@
 // @grant        none
 // @run-at       document-idle
 // @license      MIT
-// @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Wikipedia%20Koordinaten%20Direktlinks.user.js
-// @updateURL    https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Wikipedia%20Koordinaten%20Direktlinks.user.js
+// @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Wikipedia%20Coordinates%20Toolkit.user.js
+// @updateURL    https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Wikipedia%20Coordinates%20Toolkit.user.js
 // ==/UserScript==
 
 (function () {

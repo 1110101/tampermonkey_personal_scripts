@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         PAYBACK Coupon Activator
+// @name         1110101 · PAYBACK Coupon Activator
 // @namespace    1110101
-// @version      1.2.0
+// @version      1.2.1
 // @description  Activates PAYBACK eCoupons with start/pause/stop, counters, network monitoring, rate limit protection and organic delays. Shows the real savings in percent or euro on every coupon
 // @author       1110101@oczc.de
 // @match        https://www.payback.de/*

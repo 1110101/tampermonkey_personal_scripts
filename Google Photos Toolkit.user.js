@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Google Photos Toolkit
+// @name         1110101 · Google Photos Toolkit
 // @namespace    1110101
-// @version      1.0.1
+// @version      1.0.2
 // @description  Triage mode for Google Photos: go through photos one by one and keep or trash each with large buttons or the keyboard. Resumes where you left off
 // @author       1110101@oczc.de
 // @match        https://photos.google.com/*

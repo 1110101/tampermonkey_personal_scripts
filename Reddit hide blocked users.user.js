@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Reddit hide blocked users
+// @name         1110101 · Reddit hide blocked users
 // @namespace    1110101
-// @version      1.1.1
+// @version      1.1.2
 // @description  Completely hides comments and posts from blocked users on Reddit (old, new, sh)
 // @author       1110101@oczc.de
 // @match        https://*.reddit.com/*

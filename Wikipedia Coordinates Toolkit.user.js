@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Wikipedia Coordinates Toolkit
+// @name         1110101 · Wikipedia Coordinates Toolkit
 // @namespace    1110101
-// @version      1.2.1
+// @version      1.2.2
 // @description  Adds direct links to Google Maps, Google Earth, OpenRailwayMap and OpenStreetMap next to Wikipedia coordinates
 // @author       1110101@oczc.de
 // @match        *://*.wikipedia.org/wiki/*

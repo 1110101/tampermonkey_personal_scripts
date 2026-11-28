@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Paste to Upload
+// @name         1110101 · Paste to Upload
 // @namespace    1110101
-// @version      1.1.0
+// @version      1.1.1
 // @description  Ctrl+Shift+V pastes screenshots and copied files from the clipboard into the file upload field under the mouse pointer. Converts to JPEG or PDF if the field requires it.
 // @author       1110101@oczc.de
 // @match        *://*/*

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Złoty to Euro Converter
+// @name         1110101 · Złoty to Euro Converter
 // @namespace    1110101
-// @version      4.1.1
+// @version      4.1.2
 // @description  Scans web pages for Polish Złoty (zł/zl) and displays the equivalent amount in Euro (€) in parentheses.
 // @author       1110101@oczc.de
 // @match        http://*/*

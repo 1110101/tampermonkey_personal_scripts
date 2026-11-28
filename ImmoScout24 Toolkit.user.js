@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         ImmoScout24 Toolkit
+// @name         1110101 · ImmoScout24 Toolkit
 // @namespace    1110101
-// @version      1.0.2
+// @version      1.0.3
 // @description  Adds ignore button, price-per-sqm calculation, and forces prices visible on map view
 // @author       1110101@oczc.de
 // @match        *://*.immobilienscout24.de/*

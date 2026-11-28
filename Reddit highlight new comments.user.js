@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Reddit highlight new comments
+// @name         1110101 · Reddit highlight new comments
 // @namespace    1110101
-// @version      3.0.3
+// @version      3.0.4
 // @description  Highlights new comments since your last visit (old.reddit.com / classic layout)
 // @author       Farow, 1110101, Claude, Gemini
 // @match        https://*.reddit.com/r/*/comments/*

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         mitarbeitervorteile.de Toolkit
+// @name         1110101 · mitarbeitervorteile.de Toolkit
 // @namespace    1110101
-// @version      1.0.1
+// @version      1.0.2
 // @description  Sort and filter offers on employee benefits portal by discount percentage
 // @author       1110101@oczc.de
 // @match        https://*.mitarbeitervorteile.de/offers.action*

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         OpenStreetMap Toolkit
+// @name         1110101 · OpenStreetMap Toolkit
 // @namespace    1110101
-// @version      6.3.2
+// @version      6.3.3
 // @description  Adds direct links to Google Maps, Google Earth and OpenRailwayMap on OpenStreetMap
 // @author       1110101@oczc.de
 // @match        *://www.openstreetmap.org/*

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Kleinanzeigen.de Toolkit
+// @name         1110101 · Kleinanzeigen.de Toolkit
 // @namespace    1110101
-// @version      5.3.1
+// @version      5.3.2
 // @description  Save all data including text and images on Kleinanzeigen.de to quickly reupload them
 // @author       1110101@oczc.de
 // @match        https://www.kleinanzeigen.de/p-anzeige-aufgeben-schritt2.html*

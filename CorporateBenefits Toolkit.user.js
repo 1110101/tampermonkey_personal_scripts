@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         CorporateBenefits Toolkit
+// @name         1110101 · CorporateBenefits Toolkit
 // @namespace    1110101
-// @version      1.3.0
+// @version      1.3.1
 // @description  Sort and filter offers by discount, open shop buttons directly without the redirect overlay, auto-accept login disclaimer
 // @author       1110101@oczc.de
 // @match        https://*.mitarbeiterangebote.de/

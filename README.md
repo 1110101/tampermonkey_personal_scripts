@@ -15,6 +15,7 @@ Various userscripts for enhancing web browsing experience on external sites.
 | Kleinanzeigen Toolkit | kleinanzeigen.de | Saves ad texts and images as templates for quick reposting |
 | MyDealz Toolkit | mydealz.de | Hides deals by keyword or manually, marks deals already seen |
 | PAYBACK Coupon Activator | payback.de | Activates all eCoupons with pause/stop, rate limit backoff and human-like delays, shows the real savings per coupon |
+| Bosch eBike Connect Toolkit | ebike-connect.com | Exports all rides as GPX, TCX, CSV or JSON into one ZIP, with pause, cancel and retries |
 | Google Photos Toolkit | photos.google.com | Keep, trash or archive photos one by one with big buttons or the keyboard, with undo and resume |
 | Reddit highlight new comments | reddit.com | Highlights comments posted since your last visit |
 | Paste to Upload | any | Ctrl+Shift+V pastes clipboard screenshots and files into the upload field under the mouse, converts to JPEG or PDF if required |

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         1110101 · PAYBACK Coupon Activator
 // @namespace    1110101
-// @version      1.2.1
+// @version      1.2.2
 // @description  Activates PAYBACK eCoupons with start/pause/stop, counters, network monitoring, rate limit protection and organic delays. Shows the real savings in percent or euro on every coupon
 // @author       1110101@oczc.de
 // @match        https://www.payback.de/*
@@ -20,6 +20,9 @@
 
 /*
  * CHANGELOG
+ *
+ * v1.2.2
+ * - Fixed every run aborting on the first click: the synthetic PointerEvent got the sandbox window proxy as view
  *
  * v1.2.0
  * - Savings badge on every coupon: NFACH °P as percent, EXTRA °P and BIS ZU °P as euro, Aral as ct per liter
@@ -54,7 +57,7 @@
 	}
 	W.__pbcaV2Loaded = true;
 
-	const VERSION = '1.2.0';
+	const VERSION = '1.2.2';
 	const KEY_SETTINGS = 'pbca.settings.v1';
 	const KEY_STATS = 'pbca.stats.v1';
 	const HOOK_MARK = '__pbcaHook';
@@ -567,10 +570,11 @@
 	const dispatchMouse = (el, type, extra = {}) => {
 		const rect = el.getBoundingClientRect();
 		const opts = {
-			bubbles: true, cancelable: true, composed: true, view: window, button: 0, pointerType: 'mouse', isPrimary: true,
+			// view must be the real Window: with @grant the sandbox `window` is a proxy and the event constructor throws
+			bubbles: true, cancelable: true, composed: true, view: W, button: 0, pointerType: 'mouse', isPrimary: true,
 			clientX: rect.left + rect.width * rand(0.3, 0.7), clientY: rect.top + rect.height * rand(0.3, 0.7), ...extra
 		};
-		const Ctor = type.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent;
+		const Ctor = type.startsWith('pointer') && W.PointerEvent ? W.PointerEvent : W.MouseEvent;
 		el.dispatchEvent(new Ctor(type, opts));
 	};
 

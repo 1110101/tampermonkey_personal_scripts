@@ -2,1034 +2,2710 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-	<!-- Primary Meta Tags -->
-	<title>Personal Tampermonkey Scripts - Browser Enhancement Collection</title>
-	<meta name="title" content="Personal Tampermonkey Scripts - Browser Enhancement Collection">
-	<meta name="description" content="A curated collection of Tampermonkey userscripts for enhancing your browsing experience. Deal sorting, currency conversion, Reddit enhancements, and more.">
-	<meta name="keywords" content="Tampermonkey, UserScripts, Browser Extensions, JavaScript, Web Enhancement, Deal Sorting, Price Conversion, Reddit, OpenLayers, Kleinanzeigen">
-	<meta name="author" content="1110101@oczc.de">
-	<meta name="robots" content="index, follow">
-
-	<!-- Open Graph -->
-	<meta property="og:type" content="website">
-	<meta property="og:url" content="https://github.com/1110101/tampermonkey_personal_scripts">
-	<meta property="og:title" content="Personal Tampermonkey Scripts - Browser Enhancement Collection">
-	<meta property="og:description" content="A curated collection of Tampermonkey userscripts for enhancing your browsing experience.">
-	<meta property="og:site_name" content="Personal Tampermonkey Scripts">
-
-	<!-- Canonical URL -->
-	<link rel="canonical" href="https://github.com/1110101/tampermonkey_personal_scripts">
-
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="theme-color" content="#1b6e44">
-
-	<!-- Bootstrap 5 CSS -->
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-
-	<!-- Bootstrap Icons -->
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>1110101 userscripts</title>
+	<meta name="description" content="Twelve Tampermonkey userscripts for PAYBACK, MyDealz, ImmoScout24, Kleinanzeigen, Reddit, OpenStreetMap and more. Watch each one work, then install it.">
+	<meta name="theme-color" content="#13263A">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap" rel="stylesheet">
 	<style>
 		:root {
-			--green-dark:   #1b6e44;
-			--green-mid:    #3fa037;
-			--green-light:  #e8f5e2;
-			--border:       #e0e0e0;
-			--text:         #1a1a1a;
-			--text-muted:   #6b6b6b;
-			--bg-subtle:    #f7f8f9;
-			--radius:       4px;
-			--radius-card:  6px;
+			--desk: #13263A;
+			--desk-raised: #1A3048;
+			--desk-hover: #213A55;
+			--desk-line: rgba(213, 226, 238, .12);
+			--desk-ink: #D5E0EA;
+			--desk-mute: #8DA2B6;
+			--window: #FFFFFF;
+			--chrome: #E3E7EC;
+			--chrome-deep: #CDD4DC;
+			--line: #DCE1E7;
+			--wash: #F3F5F7;
+			--ink: #1A2430;
+			--mute: #5A6774;
+			--cursor: #F2B134;
+			--mark: #0B7D70;
+			--mark-hover: #096A5F;
+			--mark-tint: #E1F3EF;
+			--mark-line: #6CC3B6;
+			--mark-ink: #075A51;
+			--mark-soft: #F4FBF9;
+
+			--r-window: 12px;
+			--r-panel: 8px;
+			--r-ctl: 6px;
+			--r-site: 4px;
+
+			--sh-ctl: 0 1px 2px rgba(10, 22, 34, .16);
+			--sh-panel: 0 1px 3px rgba(5, 16, 26, .22), 0 14px 32px -10px rgba(5, 16, 26, .5);
+			--sh-window: 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(2, 10, 18, .35), 0 40px 90px -30px rgba(1, 6, 12, .85);
+
+			--font: 'Recursive', ui-sans-serif, system-ui, sans-serif;
+			--ease: cubic-bezier(.2, .7, .2, 1);
 		}
 
-		*, *::before, *::after {
-			box-sizing: border-box;
-		}
+		*, *::before, *::after { box-sizing: border-box; }
+
+		html { -webkit-text-size-adjust: 100%; }
 
 		body {
-			font-family: "72", "72full", Arial, Helvetica, sans-serif;
-			color: var(--text);
-			overflow-x: hidden;
-		}
-
-		/* ── Nav ─────────────────────────────────────────────── */
-		.site-nav {
-			position: fixed;
-			top: 0;
-			left: 0;
-			right: 0;
-			z-index: 100;
-			height: 52px;
-			display: flex;
-			align-items: center;
-			padding: 0 2rem;
-			background: transparent;
-			transition: background 0.25s, border-bottom 0.25s, backdrop-filter 0.25s;
-		}
-
-		.site-nav.scrolled {
-			background: rgba(255, 255, 255, 0.97);
-			backdrop-filter: blur(8px);
-			border-bottom: 1px solid var(--border);
-		}
-
-		.site-nav.scrolled .nav-title {
-			color: var(--text);
-		}
-
-		.site-nav.scrolled .nav-github {
-			color: var(--green-dark);
-			border-color: var(--green-dark);
-		}
-
-		.site-nav.scrolled .nav-github:hover {
-			background: var(--green-dark);
-			color: #fff;
-		}
-
-		.nav-brand {
-			display: flex;
-			align-items: center;
-			gap: 0.6rem;
-			text-decoration: none;
-		}
-
-		.nav-mark {
-			width: 28px;
-			height: 28px;
-			background: var(--green-dark);
-			border-radius: 3px;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			flex-shrink: 0;
-		}
-
-		.nav-mark i {
-			color: #fff;
-			font-size: 0.9rem;
-		}
-
-		.nav-title {
-			font-size: 0.95rem;
-			font-weight: 600;
-			color: rgba(255, 255, 255, 0.95);
-			letter-spacing: 0.01em;
-		}
-
-		.nav-spacer { flex: 1; }
-
-		.nav-github {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.4rem;
-			font-size: 0.85rem;
-			font-weight: 500;
-			color: rgba(255, 255, 255, 0.9);
-			border: 1px solid rgba(255, 255, 255, 0.5);
-			border-radius: var(--radius);
-			padding: 0.3rem 0.8rem;
-			text-decoration: none;
-			transition: background 0.2s, color 0.2s, border-color 0.2s;
-		}
-
-		.nav-github:hover {
-			background: rgba(255, 255, 255, 0.15);
-			color: #fff;
-			border-color: rgba(255, 255, 255, 0.8);
-		}
-
-		/* ── Hero ────────────────────────────────────────────── */
-		#vanta-bg {
-			position: fixed;
-			inset: 0;
-			z-index: -1;
-			pointer-events: none;
-		}
-
-		.hero-section {
-			min-height: 100vh;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			padding: 7rem 1.5rem 5rem;
-		}
-
-		.hero-inner {
-			text-align: center;
-			max-width: 720px;
-			margin: 0 auto;
-		}
-
-		.hero-eyebrow {
-			display: inline-block;
-			font-size: 0.78rem;
-			font-weight: 600;
-			letter-spacing: 0.12em;
-			text-transform: uppercase;
-			color: rgba(255, 255, 255, 0.65);
-			margin-bottom: 1.25rem;
-		}
-
-		.hero-title {
-			font-size: clamp(2.2rem, 5vw, 3.4rem);
-			font-weight: 700;
-			color: #fff;
-			line-height: 1.15;
-			margin-bottom: 1.25rem;
-			letter-spacing: -0.02em;
-		}
-
-		.hero-title span {
-			color: #6fdc8c;
-		}
-
-		.hero-subtitle {
-			font-size: 1.1rem;
-			color: rgba(255, 255, 255, 0.75);
-			line-height: 1.65;
-			margin-bottom: 2.5rem;
-			max-width: 560px;
-			margin-left: auto;
-			margin-right: auto;
-		}
-
-		.hero-actions {
-			display: flex;
-			gap: 0.75rem;
-			justify-content: center;
-			flex-wrap: wrap;
-		}
-
-		.hero-ai-notice {
-			margin-top: 2rem;
-			font-size: 0.82rem;
-			color: rgba(255, 255, 255, 0.5);
-			letter-spacing: 0.03em;
-		}
-
-		/* ── Buttons ─────────────────────────────────────────── */
-		.btn-green {
-			background: var(--green-mid);
-			color: #fff;
-			border: 1px solid var(--green-mid);
-			border-radius: var(--radius);
-			padding: 0.6rem 1.5rem;
-			font-size: 0.95rem;
-			font-weight: 600;
-			text-decoration: none;
-			display: inline-flex;
-			align-items: center;
-			gap: 0.4rem;
-			transition: background 0.2s, border-color 0.2s;
-		}
-
-		.btn-green:hover {
-			background: var(--green-dark);
-			border-color: var(--green-dark);
-			color: #fff;
-		}
-
-		.btn-ghost-white {
-			background: transparent;
-			color: #fff;
-			border: 1px solid rgba(255, 255, 255, 0.55);
-			border-radius: var(--radius);
-			padding: 0.6rem 1.5rem;
-			font-size: 0.95rem;
-			font-weight: 500;
-			text-decoration: none;
-			display: inline-flex;
-			align-items: center;
-			gap: 0.4rem;
-			transition: background 0.2s, border-color 0.2s;
-		}
-
-		.btn-ghost-white:hover {
-			background: rgba(255, 255, 255, 0.12);
-			border-color: rgba(255, 255, 255, 0.85);
-			color: #fff;
-		}
-
-		.btn-white-solid {
-			background: #fff;
-			color: var(--green-dark);
-			border: 1px solid #fff;
-			border-radius: var(--radius);
-			padding: 0.6rem 1.5rem;
-			font-size: 0.95rem;
-			font-weight: 600;
-			text-decoration: none;
-			display: inline-flex;
-			align-items: center;
-			gap: 0.4rem;
-			transition: background 0.2s, color 0.2s;
-		}
-
-		.btn-white-solid:hover {
-			background: #e8f5e2;
-			color: var(--green-dark);
-		}
-
-		/* ── Content sections ────────────────────────────────── */
-		.content-section {
-			background: #fff;
-			padding: 5rem 0;
-		}
-
-		.content-section.alt {
-			background: var(--bg-subtle);
-		}
-
-		.section-label {
-			font-size: 0.75rem;
-			font-weight: 600;
-			letter-spacing: 0.1em;
-			text-transform: uppercase;
-			color: var(--green-dark);
-			margin-bottom: 0.6rem;
-		}
-
-		.section-heading {
-			font-size: clamp(1.6rem, 3vw, 2.2rem);
-			font-weight: 700;
-			color: var(--text);
-			margin-bottom: 0.75rem;
-			letter-spacing: -0.01em;
-		}
-
-		.section-subtext {
-			font-size: 1rem;
-			color: var(--text-muted);
-			max-width: 520px;
-		}
-
-		/* ── Feature cards ───────────────────────────────────── */
-		.feature-card {
-			background: #fff;
-			border: 1px solid var(--border);
-			border-radius: var(--radius-card);
-			padding: 1.75rem;
-			height: 100%;
-			transition: box-shadow 0.2s, transform 0.2s;
-		}
-
-		.feature-card:hover {
-			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-			transform: translateY(-2px);
-		}
-
-		.feature-icon {
-			width: 44px;
-			height: 44px;
-			background: var(--green-dark);
-			border-radius: var(--radius);
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			margin-bottom: 1.1rem;
-		}
-
-		.feature-icon i {
-			font-size: 1.2rem;
-			color: #fff;
-		}
-
-		.feature-title {
-			font-size: 1rem;
-			font-weight: 700;
-			margin-bottom: 0.5rem;
-			color: var(--text);
-		}
-
-		.feature-text {
-			font-size: 0.9rem;
-			color: var(--text-muted);
-			line-height: 1.65;
 			margin: 0;
+			font-family: var(--font);
+			font-variation-settings: 'CASL' 0, 'MONO' 0;
+			font-size: 1rem;
+			line-height: 1.5;
+			color: var(--ink);
+			background: var(--window);
 		}
 
-		/* ── Script cards ────────────────────────────────────── */
-		.script-card {
-			background: #fff;
-			border: 1px solid var(--border);
-			border-radius: var(--radius-card);
-			padding: 1.5rem;
-			height: 100%;
+		a { color: inherit; }
+		button, input, select, textarea { font: inherit; color: inherit; }
+		button { cursor: pointer; }
+		img { display: block; }
+
+		:focus-visible {
+			outline: 2px solid var(--cursor);
+			outline-offset: 2px;
+		}
+
+		.vh {
+			position: absolute !important;
+			width: 1px; height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		/* ── Desk ─────────────────────────────────────────── */
+
+		.desk {
+			min-height: 100dvh;
+			background: var(--desk);
+			color: var(--desk-ink);
+			padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 2.5rem;
 			display: flex;
 			flex-direction: column;
-			transition: box-shadow 0.2s, transform 0.2s;
+			gap: 1.5rem;
 		}
 
-		.script-card:hover {
-			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-			transform: translateY(-2px);
+		.desk-bar {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 1rem;
+			font-size: .9375rem;
 		}
 
-		.script-card-body {
+		.desk-bar strong {
+			font-weight: 700;
+			letter-spacing: -.01em;
+			font-variation-settings: 'CASL' 0, 'MONO' 0;
+			font-size: 1.125rem;
+		}
+
+		.desk-bar nav { display: flex; gap: 1.25rem; }
+		.desk-bar a { color: var(--desk-ink); text-decoration-color: var(--desk-mute); text-underline-offset: 3px; }
+		.desk-bar a:hover { text-decoration-color: var(--cursor); }
+
+		.desk-intro { max-width: 72rem; }
+
+		.desk-intro h1 {
+			margin: 0;
+			font-size: clamp(2rem, 3.9vw, 3.4rem);
+			line-height: 1.02;
+			font-weight: 760;
+			font-variation-settings: 'CASL' 0, 'MONO' 0;
+			letter-spacing: -.028em;
+			color: #FFFFFF;
+		}
+
+		.desk-intro p {
+			margin: .75rem 0 0;
+			font-size: 1.125rem;
+			max-width: 38rem;
+			color: var(--desk-ink);
+		}
+
+		.work {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 20.5rem;
+			gap: 1.25rem;
+			align-items: start;
+			align-content: start;
 			flex: 1;
 		}
 
-		.script-card-footer {
-			padding-top: 1rem;
-			margin-top: 1rem;
-			border-top: 1px solid var(--border);
+		/* ── Browser window ──────────────────────────────── */
+
+		.win {
+			background: var(--window);
+			border-radius: var(--r-window);
+			box-shadow: var(--sh-window);
+			overflow: hidden;
+			color: var(--ink);
 			display: flex;
-			flex-wrap: wrap;
-			gap: 0.4rem;
-			align-items: center;
+			flex-direction: column;
+			min-width: 0;
 		}
 
-		.script-title {
-			font-size: 0.975rem;
-			font-weight: 700;
-			color: var(--green-dark);
-			margin-bottom: 0.4rem;
+		.win-tabs {
+			display: flex;
+			align-items: flex-end;
+			gap: .75rem;
+			padding: .5rem .75rem 0;
+			background: var(--chrome-deep);
+		}
+
+		.win-dots { display: flex; gap: 6px; padding-bottom: .7rem; }
+		.win-dots span { width: 10px; height: 10px; border-radius: 50%; background: #B9C2CC; }
+
+		.win-tab {
 			display: flex;
 			align-items: center;
-			gap: 0.4rem;
+			gap: .5rem;
+			min-width: 0;
+			max-width: 18rem;
+			padding: .45rem .9rem .5rem .75rem;
+			background: var(--chrome);
+			border-radius: 8px 8px 0 0;
+			font-size: .8125rem;
 		}
 
-		.script-description {
-			font-size: 0.875rem;
-			color: var(--text-muted);
-			line-height: 1.6;
-			margin-bottom: 0.75rem;
+		.win-tab img { width: 16px; height: 16px; flex: none; }
+		.win-tab img[hidden] { display: none; }
+		.win-tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+		.win-bar {
+			display: flex;
+			align-items: center;
+			gap: .5rem;
+			padding: .45rem .6rem;
+			background: var(--chrome);
+			border-bottom: 1px solid var(--chrome-deep);
 		}
 
-		.script-features {
-			list-style: none;
-			padding: 0;
-			margin: 0;
+		.icon-btn {
+			flex: none;
+			width: 2rem; height: 2rem;
+			display: grid; place-items: center;
+			border: 0;
+			border-radius: var(--r-ctl);
+			background: transparent;
+			color: var(--mute);
 		}
 
-		.script-features li {
-			font-size: 0.85rem;
-			color: #444;
-			padding: 0.2rem 0;
-			padding-left: 1rem;
-			position: relative;
+		.icon-btn:hover { background: var(--chrome-deep); color: var(--ink); }
+		.icon-btn svg { width: 16px; height: 16px; }
+
+		.url {
+			flex: 1;
+			min-width: 0;
+			padding: .4rem .8rem;
+			border-radius: 999px;
+			background: var(--window);
+			font-size: .8125rem;
+			font-variation-settings: 'CASL' 0, 'MONO' 1;
+			color: var(--mute);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 
-		.script-features li::before {
-			content: "";
-			position: absolute;
-			left: 0;
-			top: 0.6em;
-			width: 5px;
-			height: 5px;
-			border-radius: 50%;
-			background: var(--green-mid);
+		.url b { font-weight: 400; color: var(--ink); }
+
+		.script-switch {
+			flex: none;
+			display: flex;
+			align-items: center;
+			gap: .5rem;
+			padding: .25rem .4rem .25rem .7rem;
+			border-radius: var(--r-ctl);
+			font-size: .8125rem;
+			cursor: pointer;
 		}
 
-		.site-badge {
-			font-size: 0.75rem;
-			color: var(--green-dark);
-			background: var(--green-light);
-			border: 1px solid rgba(27, 110, 68, 0.2);
-			border-radius: 3px;
-			padding: 0.2rem 0.55rem;
-			font-weight: 500;
-		}
+		.script-switch:hover { background: var(--chrome-deep); }
 
-		.install-link {
-			font-size: 0.78rem;
+		.replay {
+			flex: none;
+			display: flex;
+			align-items: center;
+			gap: .35rem;
+			padding: .35rem .7rem;
+			border: 0;
+			border-radius: var(--r-ctl);
+			background: var(--ink);
+			color: #FFFFFF;
+			font-size: .8125rem;
 			font-weight: 600;
-			color: var(--green-dark);
-			text-decoration: none;
+		}
+
+		.replay:disabled { background: var(--chrome-deep); color: var(--mute); cursor: default; }
+		.replay svg { width: 14px; height: 14px; }
+
+		/* switch */
+		.sw {
+			appearance: none;
+			flex: none;
+			width: 34px; height: 20px;
+			margin: 0;
+			border-radius: 999px;
+			background: #AEB7C1;
+			position: relative;
+			cursor: pointer;
+			transition: background .18s;
+		}
+
+		.sw::after {
+			content: '';
+			position: absolute;
+			top: 3px; left: 3px;
+			width: 14px; height: 14px;
+			border-radius: 50%;
+			background: #FFFFFF;
+			box-shadow: var(--sh-ctl);
+			transition: transform .18s var(--ease);
+		}
+
+		.sw:checked { background: var(--mark); }
+		.sw:checked::after { transform: translateX(14px); }
+
+		.stage {
+			position: relative;
+			height: clamp(20rem, calc(100dvh - 22rem), 33rem);
+		}
+
+		.viewport {
+			position: absolute;
+			inset: 0;
+			overflow: auto;
+			overscroll-behavior: contain;
+			container-type: inline-size;
+			font-size: .875rem;
+			line-height: 1.45;
+			background: var(--window);
+		}
+
+		.viewport:focus-visible { outline-offset: -3px; }
+
+		.overlay {
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			overflow: hidden;
+		}
+
+		.cursor {
+			position: absolute;
+			left: 0; top: 0;
+			width: 26px; height: 26px;
+			margin: -2px 0 0 -4px;
+			transform: translate(40px, 40px);
+			transition-property: transform;
+			transition-timing-function: var(--ease);
+			filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+			opacity: 0;
+			z-index: 5;
+		}
+
+		.cursor.on { opacity: 1; }
+		.cursor svg { width: 26px; height: 26px; transition: transform .12s; transform-origin: 4px 2px; }
+		.cursor.press svg { transform: scale(.82); }
+
+		.ring {
+			position: absolute;
+			width: 34px; height: 34px;
+			margin: -17px 0 0 -17px;
+			border: 2px solid var(--cursor);
+			border-radius: 50%;
+			animation: ring .45s ease-out forwards;
+			z-index: 4;
+		}
+
+		@keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+
+		.keycap {
+			position: absolute;
+			left: 50%; bottom: 1rem;
+			transform: translateX(-50%);
+			display: flex;
+			gap: .3rem;
+			opacity: 0;
+			transition: opacity .2s;
+			z-index: 6;
+		}
+
+		.keycap.on { opacity: 1; }
+
+		.keycap kbd {
+			min-width: 2.2rem;
+			padding: .35rem .6rem;
+			border-radius: var(--r-ctl);
+			background: var(--ink);
+			color: #FFFFFF;
+			font: 700 .9375rem/1 var(--font);
+			text-align: center;
+			box-shadow: 0 3px 0 #000000;
+		}
+
+		.toast {
+			position: absolute;
+			right: 1rem; bottom: 1rem;
+			max-width: calc(100% - 2rem);
+			padding: .6rem .9rem;
+			border-radius: var(--r-ctl);
+			background: var(--ink);
+			color: #FFFFFF;
+			font-size: .8125rem;
+			border-left: 4px solid var(--mark-line);
+			box-shadow: var(--sh-panel);
+			opacity: 0;
+			transform: translateY(6px);
+			transition: opacity .2s, transform .2s var(--ease);
+			z-index: 6;
+		}
+
+		.toast.on { opacity: 1; transform: none; }
+
+		.win-status {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			min-height: 2.6rem;
+			padding: .5rem .9rem;
+			border-top: 1px solid var(--line);
+			background: var(--wash);
+			font-size: .8125rem;
+		}
+
+		.narration { flex: 1; min-width: 0; }
+
+		.hover-url {
+			flex: none;
+			max-width: 45%;
+			color: var(--mute);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.hover-url.is-url { font-variation-settings: 'CASL' 0, 'MONO' 1; color: var(--ink); }
+
+		.legend-swatch {
+			display: inline-block;
+			width: .8em; height: .8em;
+			margin-right: .35em;
+			vertical-align: -.05em;
+			border-radius: 2px;
+			background: var(--mark-tint);
+			box-shadow: inset 0 0 0 1.5px var(--mark-line);
+		}
+
+		/* ── Script menu ─────────────────────────────────── */
+
+		.menu {
+			background: var(--desk-raised);
+			color: var(--desk-ink);
+			border-radius: var(--r-window);
+			box-shadow: inset 0 0 0 1px var(--desk-line);
+			padding: .35rem 0 .9rem;
+			max-height: calc(clamp(20rem, calc(100dvh - 22rem), 33rem) + 7.4rem);
+			overflow: auto;
+			scrollbar-width: thin;
+			scrollbar-color: var(--desk-hover) transparent;
+		}
+
+		.menu-head {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			padding: .6rem 1rem .4rem;
+		}
+
+		.menu-head h2 {
+			margin: 0;
+			font-size: 1rem;
+			font-weight: 700;
+			color: #FFFFFF;
+		}
+
+		.menu-head span { font-size: .8125rem; color: var(--desk-mute); }
+
+		.menu h3 {
+			margin: 1rem 1rem .3rem;
+			font-size: .75rem;
+			font-weight: 600;
+			color: var(--desk-mute);
+		}
+
+		.menu ul { list-style: none; margin: 0; padding: 0 .4rem; }
+
+		.mi {
+			display: flex;
+			align-items: center;
+			gap: .5rem;
+			padding-right: .55rem;
+			border-radius: var(--r-ctl);
+		}
+
+		.mi:hover { background: var(--desk-hover); }
+		.mi[aria-current='true'] { background: #FFFFFF; color: var(--ink); }
+
+		.mi-pick {
+			flex: 1;
+			min-width: 0;
+			display: grid;
+			grid-template-columns: 20px minmax(0, 1fr);
+			column-gap: .6rem;
+			align-items: center;
+			padding: .42rem 0 .42rem .6rem;
+			border: 0;
+			background: none;
+			text-align: left;
+		}
+
+		.mi-pick img, .mi-pick .no-icon { width: 20px; height: 20px; padding: 2px; border-radius: 5px; background: #FFFFFF; }
+		.mi[aria-current='true'] .mi-pick img { box-shadow: inset 0 0 0 1px var(--line); }
+		.no-icon { box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 5.5px var(--mute); }
+		.mi-name { font-size: .875rem; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.mi-dom { display: none; }
+		.mi.is-off .mi-name { color: var(--desk-mute); text-decoration: line-through; text-decoration-color: rgba(141, 162, 182, .6); }
+		.mi[aria-current='true'].is-off .mi-name { color: var(--mute); }
+
+		.menu-foot { position: sticky; bottom: -.9rem; padding: .9rem 1rem .9rem; margin: .9rem 0 -.9rem; border-top: 1px solid var(--desk-line); background: var(--desk-raised); }
+
+		.install-btn {
 			display: inline-flex;
 			align-items: center;
-			gap: 0.3rem;
-			margin-left: auto;
-		}
-
-		.install-link:hover {
-			text-decoration: underline;
-			color: var(--green-dark);
-		}
-
-		/* ── How-to steps ────────────────────────────────────── */
-		.step-block {
-			display: flex;
-			gap: 1.25rem;
-		}
-
-		.step-num {
-			flex-shrink: 0;
-			width: 36px;
-			height: 36px;
-			background: var(--green-dark);
-			color: #fff;
-			border-radius: 50%;
-			font-size: 0.9rem;
+			justify-content: center;
+			gap: .4rem;
+			padding: .55rem .95rem;
+			border-radius: var(--r-ctl);
+			background: var(--mark);
+			color: #FFFFFF;
 			font-weight: 700;
+			font-size: .875rem;
+			text-decoration: none;
+			box-shadow: var(--sh-ctl);
+		}
+
+		.install-btn:hover { background: var(--mark-hover); }
+		.menu-foot .install-btn { width: 100%; background: var(--mark-line); color: var(--desk); }
+		.menu-foot .install-btn:hover { background: #8AD3C8; }
+		.menu-foot p { margin: .55rem 0 0; font-size: .75rem; color: var(--desk-mute); }
+
+		/* ── Below the desk ──────────────────────────────── */
+
+		.below {
+			padding: 4rem clamp(1rem, 3vw, 2.5rem) 3rem;
+			max-width: 76rem;
+		}
+
+		.below h2 {
+			margin: 0 0 1.25rem;
+			font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+			line-height: 1.1;
+			font-weight: 800;
+			font-variation-settings: 'CASL' 0, 'MONO' 0;
+		}
+
+		.steps {
+			list-style: none;
+			margin: 0 0 4.5rem;
+			padding: 0;
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 2rem;
+			counter-reset: step;
+		}
+
+		.steps li { counter-increment: step; max-width: 22rem; }
+
+		.steps li::before {
+			content: counter(step);
+			display: block;
+			font-size: 3rem;
+			line-height: 1;
+			font-weight: 900;
+			font-variation-settings: 'CASL' 0, 'MONO' 0;
+			color: var(--desk);
+			margin-bottom: .5rem;
+		}
+
+		.steps h3 { margin: 0 0 .3rem; font-size: 1.125rem; font-weight: 700; }
+		.steps p { margin: 0; color: var(--mute); }
+
+		.table-wrap { overflow-x: auto; }
+
+		table.index {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: .9375rem;
+		}
+
+		.index th {
+			text-align: left;
+			font-size: .8125rem;
+			font-weight: 600;
+			color: var(--mute);
+			padding: 0 1rem .6rem 0;
+			border-bottom: 2px solid var(--ink);
+		}
+
+		.index td {
+			padding: .8rem 1rem .8rem 0;
+			border-bottom: 1px solid var(--line);
+			vertical-align: top;
+		}
+
+		.index td:last-child, .index th:last-child { padding-right: 0; text-align: right; }
+
+		.index .name-btn {
+			padding: 0;
+			border: 0;
+			background: none;
+			font-weight: 700;
+			text-align: left;
+			text-decoration: underline;
+			text-decoration-color: var(--chrome-deep);
+			text-underline-offset: 3px;
+		}
+
+		.index .name-btn:hover { text-decoration-color: var(--mark-line); }
+		.index .site { white-space: nowrap; color: var(--mute); }
+		.index .install-btn { padding: .35rem .75rem; font-size: .8125rem; }
+
+		.extras { margin: 1.5rem 0 0; color: var(--mute); max-width: 48rem; }
+
+		footer {
+			padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2.5rem;
+			color: var(--mute);
+			font-size: .875rem;
+			border-top: 1px solid var(--line);
+		}
+
+		footer p { margin: 0; max-width: 60rem; }
+
+		/* ── Site schematics (inside the viewport) ───────── */
+
+		.demo-root { min-height: 100%; display: flex; flex-direction: column; }
+		.site { flex: 1; }
+
+		.s-head {
 			display: flex;
 			align-items: center;
-			justify-content: center;
-			margin-top: 0.15rem;
+			gap: 1.25rem;
+			padding: .7rem 1.1rem;
+			border-bottom: 1px solid var(--line);
+			background: var(--wash);
+			flex-wrap: wrap;
 		}
 
-		.step-body h3 {
-			font-size: 1rem;
-			font-weight: 700;
-			color: var(--text);
-			margin-bottom: 0.6rem;
+		.s-head b { font-weight: 800; font-size: .9375rem; }
+		.s-head nav { display: flex; gap: 1rem; color: var(--mute); font-size: .8125rem; flex-wrap: wrap; }
+		.s-head .s-right { margin-left: auto; display: flex; gap: .5rem; align-items: center; }
+
+		.s-body { padding: 1rem 1.1rem 1.5rem; }
+		.s-h { margin: 0 0 .8rem; font-size: 1.125rem; font-weight: 700; }
+		.s-sub { margin: -.5rem 0 .9rem; color: var(--mute); }
+
+		.s-btn {
+			padding: .35rem .7rem;
+			border: 1px solid var(--chrome-deep);
+			border-radius: var(--r-site);
+			background: var(--window);
+			font-size: .8125rem;
 		}
 
-		.step-body p,
-		.step-body ul,
-		.step-body li {
-			font-size: 0.9rem;
-			color: var(--text-muted);
-			line-height: 1.65;
+		.s-btn:hover { background: var(--wash); }
+		.s-btn:disabled { color: var(--mute); cursor: default; }
+		.ph { background: var(--chrome); border-radius: var(--r-site); }
+
+		/* everything a script adds */
+		.mod {
+			background: var(--mark-tint);
+			box-shadow: inset 0 0 0 1.5px var(--mark-line);
+			border-radius: var(--r-site);
 		}
 
-		.step-body ul {
-			padding-left: 1.1rem;
-			margin-bottom: 0.5rem;
+		.m-btn {
+			padding: .35rem .7rem;
+			border: 0;
+			border-radius: var(--r-site);
+			background: var(--mark);
+			color: #FFFFFF;
+			font-size: .8125rem;
+			font-weight: 600;
 		}
 
-		.step-body a {
-			color: var(--green-dark);
-			font-weight: 500;
-			text-decoration: none;
+		.m-btn:hover { background: var(--mark-hover); }
+		.m-btn:disabled { background: #CFE6E2; color: #4E7570; cursor: default; }
+		.m-btn[aria-pressed='true'] { background: var(--ink); color: #FFFFFF; }
+
+		.seg { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+		.seg .m-btn { border-radius: 0; }
+		.seg .m-btn:first-child { border-radius: var(--r-site) 0 0 var(--r-site); }
+		.seg .m-btn:last-child { border-radius: 0 var(--r-site) var(--r-site) 0; }
+
+		.tbar {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: .6rem 1rem;
+			padding: .6rem .75rem;
+			margin-bottom: 1rem;
 		}
 
-		.step-body a:hover {
-			text-decoration: underline;
+		.tbar label, .tbar .lbl { font-size: .8125rem; font-weight: 600; color: var(--mark-ink); }
+
+		.cl {
+			display: grid;
+			grid-template-rows: 1fr;
+			margin-bottom: .6rem;
+			transition: grid-template-rows .38s var(--ease), opacity .25s, margin .38s var(--ease);
 		}
 
-		.code-block {
-			background: #f0f4f2;
-			border: 1px solid #d0e4d8;
-			border-left: 3px solid var(--green-dark);
-			border-radius: var(--radius);
-			padding: 0.9rem 1rem;
-			font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-			font-size: 0.82rem;
-			color: #1a1a1a;
-			line-height: 1.75;
-			margin: 0.5rem 0 1rem;
+		.cl > * { min-height: 0; overflow: hidden; transition: padding .38s var(--ease), border-width .38s; }
+		.cl.gone { grid-template-rows: 0fr; opacity: 0; margin-bottom: 0; }
+		.cl.gone > * { padding-top: 0; padding-bottom: 0; border-top-width: 0; border-bottom-width: 0; }
+
+		.s-modal-back {
+			position: absolute;
+			inset: 0;
+			display: grid;
+			place-items: center;
+			background: rgba(26, 36, 48, .45);
+			z-index: 3;
 		}
 
-		.step-body code {
-			background: #eef2ef;
-			color: var(--green-dark);
-			padding: 0.15em 0.4em;
-			border-radius: 3px;
-			font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-			font-size: 0.85em;
+		.s-modal {
+			width: min(22rem, 90%);
+			padding: 1.1rem;
+			border-radius: var(--r-site);
+			background: var(--window);
+			box-shadow: var(--sh-panel);
 		}
 
-		/* ── CTA band ────────────────────────────────────────── */
-		.cta-band {
-			background: var(--green-dark);
-			padding: 4rem 0;
-			text-align: center;
+		.s-modal p { margin: 0 0 .9rem; }
+		.s-modal div { display: flex; gap: .5rem; justify-content: flex-end; }
+
+		/* payback */
+		.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: .75rem; }
+		.pb-c { border: 1px solid var(--line); border-radius: var(--r-site); padding: .75rem; display: flex; flex-direction: column; gap: .3rem; }
+		.pb-c.is-done { background: var(--wash); }
+		.pb-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 1.6rem; }
+		.pb-p { font-size: .75rem; color: var(--mute); }
+		.pb-l { font-size: 1.0625rem; font-weight: 800; }
+		.pb-cond { font-size: .75rem; color: var(--mute); flex: 1; }
+		.pb-act { align-self: flex-start; margin-top: .3rem; }
+		.pb-c.is-done .pb-act { border-color: transparent; color: var(--mark); font-weight: 700; }
+		.pb-b { padding: .1rem .45rem; font-size: .8125rem; font-weight: 800; white-space: nowrap; }
+		.pb-b.t-hi { background: var(--mark); color: #FFFFFF; box-shadow: none; }
+		.pb-b.t-mid { background: var(--mark-line); color: var(--ink); box-shadow: none; }
+		.pb-panel { position: sticky; bottom: .75rem; margin: 0 1.1rem 1rem auto; width: min(19rem, calc(100% - 2.2rem)); padding: .75rem; background: var(--mark-soft); box-shadow: inset 0 0 0 1.5px var(--mark-line), var(--sh-panel); }
+		.pb-ph { display: flex; justify-content: space-between; gap: .5rem; font-size: .8125rem; }
+		.pb-count { font-variant-numeric: tabular-nums; }
+		.pb-ctl { display: flex; gap: .35rem; margin: .55rem 0 .4rem; }
+		.pb-log { margin: 0; font-size: .75rem; color: var(--mark-ink); min-height: 1.1em; }
+
+		/* mydealz */
+		.md-d { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto auto; gap: .9rem; align-items: center; padding: .75rem; border: 1px solid var(--line); border-radius: var(--r-site); position: relative; }
+		.md-d.is-read { box-shadow: inset 4px 0 0 var(--mark); }
+		.md-d.is-read .md-main, .md-d.is-read .md-temp { opacity: .55; }
+		.md-temp { font-weight: 800; font-size: .9375rem; }
+		.md-main h3 { margin: 0; font-size: .9375rem; font-weight: 600; display: flex; gap: .4rem; align-items: baseline; }
+		.md-meta { font-size: .8125rem; color: var(--mute); }
+		.md-meta b { color: var(--ink); margin-right: .5rem; }
+		.md-kwadd, .md-ign { flex: none; width: 1.6rem; height: 1.6rem; border: 0; padding: 0; font-weight: 700; color: var(--mark-ink); }
+		.md-kwadd { width: 1.35rem; height: 1.35rem; font-size: .8125rem; }
+		.md-bar input { width: 11rem; padding: .3rem .5rem; border: 1px solid var(--mark-line); border-radius: var(--r-site); background: #FFFFFF; font-size: .8125rem; }
+		.md-chips { display: flex; gap: .35rem; flex-wrap: wrap; }
+		.md-chip { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .25rem .1rem .55rem; border-radius: 999px; background: var(--ink); color: #FFFFFF; font-size: .75rem; }
+		.md-chip button { border: 0; background: none; color: #FFFFFF; padding: 0 .3rem; }
+		.md-bar .md-read { margin-left: auto; }
+
+		@container (max-width: 34rem) {
+			.md-d { grid-template-columns: 2.8rem minmax(0, 1fr) auto; }
+			.md-d .s-btn { display: none; }
 		}
 
-		.cta-band h2 {
-			font-size: clamp(1.5rem, 3vw, 2rem);
-			font-weight: 700;
-			color: #fff;
-			margin-bottom: 0.6rem;
-			letter-spacing: -0.01em;
+		/* corporatebenefits */
+		.cb-o { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: var(--r-site); }
+		.cb-o .ph { height: 2.4rem; }
+		.cb-o h3 { margin: 0; font-size: .9375rem; }
+		.cb-o p { margin: 0; color: var(--mute); font-size: .8125rem; }
+		.cb-list .cl { margin-bottom: .5rem; }
+
+		/* mitarbeitervorteile */
+		.mv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .7rem; }
+		.mv-t { display: flex; flex-direction: column; gap: .25rem; padding: .7rem; border: 1px solid var(--line); border-radius: var(--r-site); text-decoration: none; color: var(--ink); cursor: pointer; }
+		.mv-t .ph { height: 3rem; margin-bottom: .3rem; }
+		.mv-t b { font-size: 1rem; }
+		.mv-t span { font-size: .8125rem; color: var(--mute); }
+		.mv-t:hover { border-color: var(--chrome-deep); background: var(--wash); }
+		a.mv-t { box-shadow: inset 0 0 0 1.5px var(--mark-line); border-color: transparent; }
+		.mv-pager { display: flex; gap: .35rem; align-items: center; margin-top: 1rem; font-size: .8125rem; color: var(--mute); }
+		.mv-pager .s-btn[aria-current='page'] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+		.mv-grid.is-hidden-low .lvl-low, .mv-grid.is-hidden-mid .lvl-mid, .mv-grid.is-hidden-high .lvl-high { display: none; }
+
+		/* immoscout */
+		.is-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; align-items: start; }
+		.is-l { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .9rem; padding: .7rem; border: 1px solid var(--line); border-radius: var(--r-site); transition: opacity .25s; }
+		.is-l.is-ignored { opacity: .45; }
+		.is-l .ph { min-height: 5.6rem; }
+		.is-l h3 { margin: 0 0 .1rem; font-size: .9375rem; }
+		.is-addr { margin: 0 0 .45rem; color: var(--mute); font-size: .8125rem; }
+		.is-facts { display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: baseline; }
+		.is-facts span { font-size: .8125rem; color: var(--mute); }
+		.is-facts b { font-size: .9375rem; color: var(--ink); }
+		.is-ppm { padding: .05rem .4rem; font-weight: 800; font-size: .8125rem; }
+		.is-act { display: flex; gap: .5rem; align-items: center; margin-top: .55rem; flex-wrap: wrap; }
+		.is-note { flex: 1; min-width: 9rem; padding: .3rem .5rem; border: 0; font-size: .8125rem; resize: vertical; }
+		.is-map { position: sticky; top: 0; height: 17rem; border-radius: var(--r-site); background-color: #E9EDE6; background-image: linear-gradient(90deg, rgba(255,255,255,.9) 2px, transparent 2px), linear-gradient(rgba(255,255,255,.9) 2px, transparent 2px); background-size: 46px 38px; overflow: hidden; }
+		.is-map::after { content: ''; position: absolute; left: -10%; top: 58%; width: 120%; height: 14px; background: #C9D7E4; transform: rotate(-8deg); }
+		.is-pin { position: absolute; z-index: 1; transform: translate(-50%, -50%); }
+		.is-pin.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 2px solid #FFFFFF; }
+		.is-pin.price { padding: .1rem .4rem; font-size: .75rem; font-weight: 800; background: var(--mark); color: #FFFFFF; box-shadow: var(--sh-ctl); white-space: nowrap; }
+
+		@container (max-width: 36rem) {
+			.is-wrap { grid-template-columns: 1fr; }
+			.is-map { position: relative; height: 9rem; order: -1; }
+			.is-l { grid-template-columns: 4.5rem minmax(0, 1fr); }
 		}
 
-		.cta-band p {
-			font-size: 1rem;
-			color: rgba(255, 255, 255, 0.75);
-			margin-bottom: 2rem;
+		/* kleinanzeigen */
+		.ka-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 1rem; align-items: start; }
+		.ka-f { display: grid; gap: .7rem; }
+		.ka-f label { display: grid; gap: .2rem; font-size: .8125rem; font-weight: 600; }
+		.ka-f input, .ka-f textarea { padding: .45rem .55rem; border: 1px solid var(--chrome-deep); border-radius: var(--r-site); font-weight: 400; font-size: .875rem; background: #FFFFFF; transition: background .3s; }
+		.ka-f textarea { min-height: 4.2rem; resize: vertical; }
+		.ka-imgs { display: flex; gap: .5rem; flex-wrap: wrap; }
+		.ka-img { width: 4.6rem; height: 3.6rem; border-radius: var(--r-site); }
+		.ka-img.empty { background: none; border: 1.5px dashed var(--chrome-deep); }
+		.ka-f .is-filled { background: var(--mark-tint); }
+		.ka-panel { padding: .75rem; }
+		.ka-panel h3 { margin: 0 0 .5rem; font-size: .875rem; }
+		.ka-panel ul { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .4rem; }
+		.ka-panel li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .3rem; align-items: center; padding: .35rem .4rem; background: #FFFFFF; border-radius: var(--r-site); font-size: .8125rem; }
+		.ka-panel li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.ka-panel li button { padding: .15rem .4rem; font-size: .75rem; }
+		.ka-empty { margin: .5rem 0 0; font-size: .75rem; color: var(--mark-ink); }
+
+		@container (max-width: 36rem) { .ka-wrap { grid-template-columns: 1fr; } }
+
+		/* photos */
+		.gp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: 4px; }
+		.gp-ph { aspect-ratio: 4 / 3; border-radius: 2px; }
+		.gp-day { margin: 0 0 .5rem; font-size: .8125rem; font-weight: 600; }
+		.gp-menu { position: absolute; right: 1rem; top: 3.2rem; width: 17rem; padding: .4rem; background: var(--mark-soft); box-shadow: inset 0 0 0 1.5px var(--mark-line), var(--sh-panel); z-index: 2; }
+		.gp-menu button { display: block; width: 100%; padding: .5rem .6rem; border: 0; border-radius: var(--r-site); background: none; text-align: left; }
+		.gp-menu button:hover { background: var(--mark-tint); }
+		.gp-menu small { display: block; color: var(--mute); }
+		.gp-tri { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; background: #000000; color: #FFFFFF; z-index: 3; }
+		.gp-photo { margin: 1rem auto .5rem; width: min(92%, 28rem); aspect-ratio: 4 / 3; max-height: 100%; border-radius: 3px; align-self: center; }
+		.gp-big { display: flex; justify-content: center; gap: .5rem; padding: .4rem .75rem; flex-wrap: wrap; }
+		.gp-big button, .gp-small button { display: grid; justify-items: center; border: 0; border-radius: var(--r-ctl); color: #FFFFFF; }
+		.gp-big button { min-width: 7rem; padding: .55rem .8rem; background: #000000; box-shadow: inset 0 0 0 1px #46525E; font-weight: 700; }
+		.gp-big button.keep { background: var(--mark); }
+		.gp-big button.trash { background: #A6423A; }
+		.gp-hint { font-size: .6875rem; font-weight: 400; opacity: .8; }
+		.gp-small { display: flex; justify-content: center; gap: .4rem; padding: .3rem .75rem .9rem; flex-wrap: wrap; }
+		.gp-small button { padding: .3rem .6rem; background: none; box-shadow: inset 0 0 0 1px #3A4754; font-size: .75rem; }
+
+		/* paste */
+		.pu-form { max-width: 30rem; display: grid; gap: .9rem; }
+		.pu-form > label, .pu-lbl { font-size: .8125rem; font-weight: 600; }
+		.pu-form input[type='text'] { width: 100%; padding: .45rem .55rem; border: 1px solid var(--chrome-deep); border-radius: var(--r-site); }
+		.pu-file { display: flex; align-items: center; gap: .7rem; padding: .55rem; border: 1px solid var(--chrome-deep); border-radius: var(--r-site); transition: box-shadow .15s, background .15s; }
+		.pu-file.is-target { background: var(--mark-tint); box-shadow: inset 0 0 0 2px var(--mark); border-color: transparent; }
+		.pu-pick { padding: .3rem .6rem; border: 1px solid #9AA4AF; border-radius: 3px; background: #EEF0F3; font-size: .8125rem; cursor: pointer; }
+		.pu-name { font-size: .8125rem; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.pu-prev { display: flex; gap: .8rem; align-items: center; min-height: 4rem; }
+		.pu-prev img { width: 6rem; height: auto; max-height: 4.5rem; object-fit: cover; border-radius: var(--r-site); box-shadow: var(--sh-ctl); }
+		.pu-prev p { margin: 0; font-size: .8125rem; }
+
+		/* reddit (old) */
+		.ro { background: #FFFFFF; }
+		.ro .s-head b { color: #33475B; }
+		.ro-title { margin: 0 0 .2rem; font-size: 1rem; font-weight: 600; color: #22406B; }
+		.ro-meta { margin: 0 0 .9rem; font-size: .75rem; color: var(--mute); }
+		.ro-hl { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .45rem .7rem; margin-bottom: .8rem; font-size: .8125rem; }
+		.ro-hl select { padding: .2rem .3rem; border: 1px solid var(--mark-line); border-radius: 3px; background: #FFFFFF; font-size: .8125rem; }
+		.ro-c { margin: 0 0 .55rem; padding-left: .2rem; }
+		.ro-c.d1 { margin-left: 1.4rem; padding-left: .7rem; border-left: 1px dotted var(--chrome-deep); }
+		.ro-c.d2 { margin-left: 2.8rem; padding-left: .7rem; border-left: 1px dotted var(--chrome-deep); }
+		.ro-tag { font-size: .75rem; color: var(--mute); }
+		.ro-tag a { color: #3B6BB0; font-weight: 600; text-decoration: none; }
+		.ro-tag time { padding: 0 .2rem; border-radius: 2px; transition: background .35s; }
+		.ro-txt { margin: .1rem 0 0; padding: .1rem .3rem; border-radius: 2px; transition: background .35s; }
+
+		/* reddit (new) */
+		.rn-post { padding: .2rem 0 .8rem; border-bottom: 1px solid var(--line); margin-bottom: .9rem; }
+		.rn-post h2 { margin: 0 0 .2rem; font-size: 1.0625rem; }
+		.rn-post p { margin: 0; color: var(--mute); font-size: .8125rem; }
+		.rn-c { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .5rem; padding: .35rem 0; }
+		.rn-av { width: 1.6rem; height: 1.6rem; border-radius: 50%; }
+		.rn-c b { font-size: .8125rem; }
+		.rn-c small { color: var(--mute); margin-left: .35rem; }
+		.rn-c p { margin: .1rem 0 0; }
+		.rn-blocked b { color: var(--mute); font-weight: 600; }
+		.rn-blocked p { color: var(--mute); font-style: italic; }
+		.rn-blocked .rn-av { background: var(--chrome); }
+
+		/* osm */
+		.osm { display: flex; flex-direction: column; }
+		.osm .s-head nav span:first-child { color: var(--ink); }
+		.osm-lang { padding: .25rem .5rem; border: 1px solid var(--chrome-deep); border-radius: var(--r-site); background: #FFFFFF; font-size: .75rem; }
+		.osm-links { display: flex; gap: 2px; padding: 2px; }
+		.osm-links a { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .5rem; border-radius: 3px; background: #FFFFFF; color: var(--ink); font-size: .75rem; font-weight: 600; text-decoration: none; }
+		.osm-links a:hover { background: var(--mark); color: #FFFFFF; }
+		.osm-links svg { width: 12px; height: 12px; }
+		.osm-map { flex: 1; min-height: 16rem; position: relative; overflow: hidden; background: #F2EFE9; cursor: grab; touch-action: none; }
+		.osm-map.dragging { cursor: grabbing; }
+		.osm-layer { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; }
+		.osm-layer svg { width: 100%; height: 100%; }
+		.osm-coords { position: absolute; left: .6rem; bottom: .6rem; padding: .2rem .45rem; border-radius: 3px; background: rgba(255,255,255,.85); font-size: .6875rem; color: var(--mute); }
+
+		/* wikipedia */
+		.wp-body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.2rem; padding: 1rem 1.1rem 1.5rem; }
+		.wp h1 { grid-column: 1 / -1; margin: 0; padding-bottom: .3rem; border-bottom: 1px solid var(--chrome-deep); font: 400 1.6rem/1.2 Georgia, 'Times New Roman', serif; }
+		.wp-coord { grid-column: 1 / -1; justify-self: end; margin-top: -.6rem; font-size: .75rem; color: var(--mute); text-align: right; }
+		.wp-coord a { color: #3366CC; text-decoration: none; }
+		.wp-links { display: inline-flex; flex-wrap: wrap; gap: .15rem; padding: .05rem .25rem; margin-left: .2rem; vertical-align: middle; }
+		.wp-links a { display: inline-flex; align-items: center; gap: .2rem; padding: 0 .3rem; border-radius: 3px; font-weight: 600; }
+		.wp-links a:hover { background: var(--mark); color: #FFFFFF; }
+		.wp-links svg { width: 11px; height: 11px; }
+		.wp-sep { color: var(--chrome-deep); }
+		.wp p { margin: 0 0 .7rem; font-size: .875rem; line-height: 1.6; max-width: 36rem; }
+		.wp-box { border: 1px solid var(--chrome-deep); background: var(--wash); padding: .5rem; font-size: .75rem; }
+		.wp-box .ph { height: 6.5rem; margin-bottom: .4rem; }
+		.wp-box dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .2rem .5rem; }
+		.wp-box dt { font-weight: 700; }
+		.wp-box dd { margin: 0; }
+
+		@container (max-width: 34rem) { .wp-body { grid-template-columns: 1fr; } .wp-box { display: none; } }
+
+		/* ── Responsive ──────────────────────────────────── */
+
+		@media (max-width: 860px) {
+			.work { grid-template-columns: minmax(0, 1fr); }
+			.menu { order: -1; max-height: none; padding: .4rem; overflow: visible; min-width: 0; }
+			.menu-head, .menu h3, .menu-foot p { display: none; }
+			.menu-groups { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: .2rem; }
+			.menu ul { display: contents; padding: 0; }
+			.mi { flex: none; padding-right: 0; box-shadow: inset 0 0 0 1px var(--desk-line); }
+			.mi[aria-current='true'] { box-shadow: none; }
+			.mi-pick { padding: .45rem .7rem; grid-template-columns: 16px auto; }
+			.mi-pick img, .mi-pick .no-icon { grid-row: auto; }
+			.mi-dom { display: none; }
+			.mi-name { white-space: nowrap; font-size: .8125rem; }
+			.menu-foot { position: static; border: 0; margin: .4rem 0 0; padding: 0; background: none; }
+			.steps { grid-template-columns: 1fr; gap: 1.5rem; }
+			.index thead { display: none; }
+			.index tr { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+			.index td { padding: 0; border: 0; }
+			.index td:nth-child(3) { grid-column: 1 / -1; color: var(--mute); }
+			.index td:last-child { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
 		}
 
-		.cta-band .btn-ghost-white {
-			border-color: rgba(255, 255, 255, 0.45);
+		@media (max-width: 560px) {
+			.desk { padding-top: 1rem; gap: 1.1rem; }
+			.desk-bar nav a:last-child { display: none; }
+			.desk-intro p { font-size: 1rem; }
+			.win-tabs { padding: .4rem .5rem 0; }
+			.win-dots { display: none; }
+			.win-bar { flex-wrap: wrap; }
+			.win-bar .url { order: -1; flex-basis: 100%; }
+			.win-bar .icon-btn { order: 0; }
+			.script-switch { flex: 0 1 auto; margin-left: auto; padding-left: .3rem; min-width: 0; }
+			.script-switch span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			.win-bar { row-gap: .4rem; }
+			.replay { padding: .45rem .55rem; }
+			.replay-txt { display: none; }
+			.hover-url { display: none; }
+			.stage { height: 27rem; }
 		}
 
-		/* ── Footer ──────────────────────────────────────────── */
-		.site-footer {
-			background: #fff;
-			border-top: 1px solid var(--border);
-			padding: 1.5rem 0;
-			font-size: 0.82rem;
-			color: var(--text-muted);
-			text-align: center;
-		}
-
-		.site-footer a {
-			color: var(--green-dark);
-			text-decoration: none;
-		}
-
-		.site-footer a:hover {
-			text-decoration: underline;
-		}
-
-		/* ── Divider ─────────────────────────────────────────── */
-		.section-divider {
-			height: 1px;
-			background: var(--border);
-			margin: 0;
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 		}
 	</style>
 </head>
 <body>
+	<div class="desk" id="desk">
+		<header class="desk-bar">
+			<strong>1110101 userscripts</strong>
+			<nav>
+				<a href="https://github.com/1110101/tampermonkey_personal_scripts">Source on GitHub</a>
+				<a href="https://www.tampermonkey.net/">Get Tampermonkey</a>
+			</nav>
+		</header>
 
-	<div id="vanta-bg"></div>
-
-	<!-- Navigation -->
-	<nav class="site-nav" id="site-nav">
-		<a href="#" class="nav-brand">
-			<span class="nav-mark"><i class="bi bi-code-slash"></i></span>
-			<span class="nav-title">Personal Scripts</span>
-		</a>
-		<span class="nav-spacer"></span>
-		<a href="https://github.com/1110101/tampermonkey_personal_scripts" class="nav-github" target="_blank">
-			<i class="bi bi-github"></i> GitHub
-		</a>
-	</nav>
-
-	<!-- Hero -->
-	<section class="hero-section">
-		<div class="hero-inner">
-			<span class="hero-eyebrow">Browser Enhancements</span>
-			<h1 class="hero-title">Personal<br><span>UserScripts</span></h1>
-			<p class="hero-subtitle">
-				My personal tampermonkey scripts for daily web browsing.
-				Sort deals, enhance Reddit, manage listings, etc.
-			</p>
-			<div class="hero-actions">
-				<a href="#scripts" class="btn-green">
-					<i class="bi bi-list-ul"></i> View Scripts
-				</a>
-				<a href="#how-to-install" class="btn-ghost-white">
-					<i class="bi bi-download"></i> How to Install
-				</a>
-			</div>
-			<p class="hero-ai-notice">✨ Scripts and page mostly vibe coded. Thanks Claude.</p>
+		<div class="desk-intro">
+			<h1>Small fixes for websites I use every day.</h1>
+			<p>Twelve userscripts for Tampermonkey. Pick one from the menu and watch what it changes on the page, then try it yourself.</p>
 		</div>
-	</section>
 
-	<!-- Available Scripts -->
-	<section class="content-section" id="scripts">
-		<div class="container">
-			<div class="row mb-5">
-				<div class="col-lg-6">
-					<p class="section-label">Scripts</p>
-					<h2 class="section-heading">Available UserScripts</h2>
-					<p class="section-subtext">Browser enhancements for daily web use.</p>
+		<div class="work">
+			<section class="win" aria-label="Demo browser window">
+				<div class="win-tabs">
+					<div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+					<div class="win-tab"><img id="tab-icon" alt="" width="16" height="16"><span id="tab-title"></span></div>
 				</div>
-			</div>
-			<div class="row g-4">
-
-				<!-- ImmoScout24 Toolkit -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-house-door"></i> ImmoScout24 Toolkit
-							</div>
-							<p class="script-description">
-								Cuts through the platform's upsell prompts, hidden metrics, and cluttered layouts to make finding an apartment actually bearable.
-							</p>
-							<ul class="script-features">
-								<li>Calculates rent/buy price per m² and displays it on listing cards</li>
-								<li>Adds ✕ close buttons to instantly ignore and hide listing cards</li>
-								<li>Injects auto-saving personal note textareas onto listings and details</li>
-								<li>Forces map markers to stay open and display price tags</li>
-								<li>Cleans expose pages into a 2-column grid and hides upsell banners</li>
-								<li>Enables wheel scrolling and click-to-expand in image galleries</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">immobilienscout24.de</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/ImmoScout24%20Toolkit.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
+				<div class="win-bar">
+					<button class="icon-btn" id="reload" type="button" aria-label="Reload page" title="Reload page">
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg>
+					</button>
+					<div class="url" id="url"></div>
+					<label class="script-switch"><span id="switch-label"></span><input class="sw" type="checkbox" role="switch" id="script-on"></label>
+					<button class="replay" id="replay" type="button" aria-label="Replay the demo">
+						<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span class="replay-txt">Replay</span>
+					</button>
+				</div>
+				<div class="stage">
+					<div class="viewport" id="viewport" tabindex="0" aria-label="Website demo"></div>
+					<div class="overlay" aria-hidden="true">
+						<div class="cursor" id="cursor"><svg viewBox="0 0 26 26"><path d="M4 2v18.5l4.9-4.4 3.3 7.6 3.4-1.5-3.2-7.4H19z" fill="#F2B134" stroke="#1A2430" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+						<div class="keycap" id="keycap"></div>
+						<div class="toast" id="toast"></div>
 					</div>
 				</div>
-
-				<!-- CorporateBenefits Toolkit -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-sort-down"></i> CorporateBenefits Toolkit
-							</div>
-							<p class="script-description">
-								Bypasses redirection screens and adds deal sorting and filtering features.
-							</p>
-							<ul class="script-features">
-								<li>Adds sorting buttons (highest first, lowest first, original) to category lists</li>
-								<li>Scans discounts to build dynamic low/medium/high filter buttons on the fly</li>
-								<li>Rewrites shop buttons to open directly in a new tab, skipping warning redirects</li>
-								<li>Dismisses login disclaimer popups automatically</li>
-								<li>Hides inline banner advertisements</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">*.mitarbeiterangebote.de</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/CorporateBenefits%20Toolkit.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
+				<div class="win-status">
+					<p class="narration" id="narration" aria-live="polite"></p>
+					<span class="hover-url" id="hover-url"></span>
 				</div>
+			</section>
 
-				<!-- MitarbeiterVorteile Toolkit -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-gift"></i> MitarbeiterVorteile Toolkit
-							</div>
-							<p class="script-description">
-								Adds sorting and filtering offers by discount percentage to the employee benefits portal.
-							</p>
-							<ul class="script-features">
-								<li>Sorts offers from highest to lowest discount percentage</li>
-								<li>Parses complex discount text (ranges, cashback, German decimal formats)</li>
-								<li>Replaces click-intercepted buttons with real links for middle-click / Ctrl-click support</li>
-								<li>Generates dynamic low/medium/high discount filter boundaries</li>
-								<li>Saves sort, filter, and page states between page navigations</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">*.mitarbeitervorteile.de</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/MitarbeiterVorteile%20Toolkit.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
+			<aside class="menu" aria-label="Userscripts">
+				<div class="menu-head"><h2>Userscripts</h2><span id="menu-count"></span></div>
+				<div class="menu-groups" id="menu-groups"></div>
+				<div class="menu-foot">
+					<a class="install-btn" id="install" href="#">Install</a>
+					<p>Opens the script in Tampermonkey, which asks before it installs anything.</p>
 				</div>
-
-				<!-- Kleinanzeigen Toolkit -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-collection"></i> Kleinanzeigen Toolkit
-							</div>
-							<p class="script-description">
-								Template and image manager for Kleinanzeigen.de. Save text templates and entire image groups for quick reuse.
-							</p>
-							<ul class="script-features">
-								<li>Text template manager with save/load/rename/delete</li>
-								<li>Image library with group organization</li>
-								<li>"Save all images" batch function</li>
-								<li>IndexedDB storage for images</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">kleinanzeigen.de</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/Kleinanzeigen%20Toolkit.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-				<!-- MyDealz Toolkit -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-eye-slash"></i> MyDealz Toolkit
-							</div>
-							<p class="script-description">
-								Ignore deals by keyword or manually. Track read deals with visual markers and hide them optionally.
-							</p>
-							<ul class="script-features">
-								<li>Keyword filtering with exact/partial match</li>
-								<li>Visual green markers for read articles</li>
-								<li>Manual ignore button on each deal</li>
-								<li>Toggle to hide/show seen articles</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">mydealz.de</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/MyDealz%20Ignore%20Toolkit.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-				<!-- Reddit Highlight New Comments -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-chat-left-text"></i> Reddit Highlight New Comments
-							</div>
-							<p class="script-description">
-								Highlights new comments since your last visit with quick time navigation buttons and adjustable highlight periods.
-							</p>
-							<ul class="script-features">
-								<li>Automatic visit tracking with 7-day history</li>
-								<li>Quick time buttons (5min, 30min, 1h, post age fractions)</li>
-								<li>+/- buttons to adjust time (10min or 1h with Shift)</li>
-								<li>Color gradient based on comment age</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">reddit.com</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/Reddit%20highlight%20new%20comments.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-				<!-- Leaflet-OpenLayers-Zoomout -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-zoom-out"></i> Leaflet/OpenLayers Zoomout
-							</div>
-							<p class="script-description">
-								Double right-click to zoom out on Leaflet or OpenLayers maps.
-							</p>
-							<ul class="script-features">
-								<li>Double right-click zoom out gesture</li>
-								<li>Works with both Leaflet and OpenLayers</li>
-								<li>Auto-detects map instances on the page</li>
-								<li>Prevents context menu interference</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">Any map website</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/Leaflet-OpenLayers-Zoomout.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-				<!-- Paste to Upload -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-clipboard-plus"></i> Paste to Upload
-							</div>
-							<p class="script-description">
-								Paste clipboard screenshots straight into file upload fields with Ctrl+Shift+V.
-							</p>
-							<ul class="script-features">
-								<li>Targets the upload field under the mouse pointer</li>
-								<li>Converts to JPEG or PDF when PNG is not accepted</li>
-								<li>Timestamped file names for screenshots</li>
-								<li>Drop fallback for dropzones without a file input</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">Any website</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/Paste%20to%20Upload.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-				<!-- Google Photos Toolkit -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-images"></i> Google Photos Toolkit
-							</div>
-							<p class="script-description">
-								Go through your photos one by one and keep, trash or archive each with a single key.
-							</p>
-							<ul class="script-features">
-								<li>Large keep and trash buttons plus full keyboard control</li>
-								<li>Confirms the trash dialog for you, undo included</li>
-								<li>Shows date and place of the current photo</li>
-								<li>Resumes at the last undecided photo</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">photos.google.com</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/Google%20Photos%20Toolkit.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-				<!-- Bosch eBike Connect Toolkit -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-bicycle"></i> Bosch eBike Connect Toolkit
-							</div>
-							<p class="script-description">
-								Exports every ride from your Bosch eBike Connect account in one go.
-							</p>
-							<ul class="script-features">
-								<li>GPX, TCX, CSV or full JSON telemetry</li>
-								<li>Packed into one compressed ZIP with readable file names</li>
-								<li>Pause, cancel with partial ZIP, automatic retries</li>
-								<li>Remembers format and request delay</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">ebike-connect.com</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/Bosch%20eBike%20Connect%20Toolkit.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-				<!-- PAYBACK Coupon Activator -->
-				<div class="col-lg-6">
-					<div class="script-card">
-						<div class="script-card-body">
-							<div class="script-title">
-								<i class="bi bi-ticket-perforated"></i> PAYBACK Coupon Activator
-							</div>
-							<p class="script-description">
-								Activates all PAYBACK eCoupons and shows what each one is really worth.
-							</p>
-							<ul class="script-features">
-								<li>Start, pause and stop with live counters</li>
-								<li>Savings badge in percent or euro on every coupon</li>
-								<li>Human-like delays and automatic rate limit backoff</li>
-								<li>Partner exclusion list and dry run mode</li>
-							</ul>
-						</div>
-						<div class="script-card-footer">
-							<span class="site-badge">payback.de</span>
-							<a class="install-link" href="https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/PAYBACK%20Coupon%20Activator.user.js" target="_blank"><i class="bi bi-download"></i> Install</a>
-						</div>
-					</div>
-				</div>
-
-			</div>
+			</aside>
 		</div>
-	</section>
+	</div>
 
-	<div class="section-divider"></div>
+	<main class="below">
+		<section aria-labelledby="install-h">
+			<h2 id="install-h">Install in three steps</h2>
+			<ol class="steps">
+				<li>
+					<h3>Install Tampermonkey</h3>
+					<p>The browser extension that runs userscripts. Available for Chrome, Firefox, Edge and Safari on <a href="https://www.tampermonkey.net/">tampermonkey.net</a>.</p>
+				</li>
+				<li>
+					<h3>Click Install next to a script</h3>
+					<p>Tampermonkey opens the script with its permissions. Check them and confirm with Install.</p>
+				</li>
+				<li>
+					<h3>Open the site</h3>
+					<p>The script starts on its own. Tampermonkey checks this repo for updates and installs new versions for you.</p>
+				</li>
+			</ol>
+		</section>
 
-	<!-- How to Install -->
-	<section class="content-section alt" id="how-to-install">
-		<div class="container">
-			<div class="row mb-5">
-				<div class="col-lg-6">
-					<p class="section-label">Setup</p>
-					<h2 class="section-heading">How to Install & Use</h2>
-					<p class="section-subtext">Get up and running in a few minutes.</p>
-				</div>
+		<section aria-labelledby="all-h">
+			<h2 id="all-h">All scripts</h2>
+			<div class="table-wrap">
+				<table class="index">
+					<thead><tr><th scope="col">Script</th><th scope="col">Runs on</th><th scope="col">What it does</th><th scope="col"><span class="vh">Install</span></th></tr></thead>
+					<tbody id="index-body"></tbody>
+				</table>
 			</div>
-			<div class="row g-5">
-				<div class="col-lg-6">
-					<div class="step-block">
-						<div class="step-num">1</div>
-						<div class="step-body">
-							<h3>Install Tampermonkey</h3>
-							<ul>
-								<li><strong>Chrome:</strong> <a href="https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank">Chrome Web Store</a></li>
-								<li><strong>Firefox:</strong> <a href="https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/" target="_blank">Firefox Add-ons</a></li>
-								<li><strong>Edge:</strong> <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank">Edge Add-ons</a></li>
-								<li><strong>Safari:</strong> <a href="https://apps.apple.com/app/tampermonkey/id1482490089" target="_blank">Mac App Store</a></li>
-							</ul>
-						</div>
-					</div>
-				</div>
+			<p class="extras" id="extras"></p>
+		</section>
+	</main>
 
-				<div class="col-lg-6">
-					<div class="step-block">
-						<div class="step-num">2</div>
-						<div class="step-body">
-							<h3>Install a UserScript</h3>
-							<p>Click any "Install" link on this page, or navigate to the raw file on GitHub. Tampermonkey detects <code>.user.js</code> files automatically.</p>
-							<div class="code-block">
-								1. Click "Install" on a script card above<br>
-								2. Tampermonkey opens and detects the script<br>
-								3. Click "Install" to confirm
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="col-lg-6">
-					<div class="step-block">
-						<div class="step-num">3</div>
-						<div class="step-body">
-							<h3>Enable & Configure</h3>
-							<ul>
-								<li>Scripts are <strong>enabled by default</strong> on matching sites</li>
-								<li>Click the Tampermonkey icon to see active scripts on the current page</li>
-								<li>Toggle scripts on/off individually</li>
-								<li>Edit scripts anytime via Dashboard</li>
-							</ul>
-						</div>
-					</div>
-				</div>
-
-				<div class="col-lg-6">
-					<div class="step-block">
-						<div class="step-num">4</div>
-						<div class="step-body">
-							<h3>Auto-Updates</h3>
-							<p>
-								All scripts include <code>@updateURL</code> and <code>@downloadURL</code> metadata
-								and update automatically.
-							</p>
-							<ul>
-								<li>Tampermonkey checks periodically in the background</li>
-								<li>Updates require confirmation before installing</li>
-								<li>No manual reinstallation needed</li>
-							</ul>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- CTA Band -->
-	<section class="cta-band">
-		<div class="container">
-			<h2>Ready to Enhance Your Browser?</h2>
-			<p>Install Tampermonkey and start using these scripts today.</p>
-			<div class="d-flex gap-3 justify-content-center flex-wrap">
-				<a href="#how-to-install" class="btn-white-solid">
-					<i class="bi bi-book"></i> Installation Guide
-				</a>
-				<a href="https://github.com/1110101/tampermonkey_personal_scripts" class="btn-ghost-white" target="_blank">
-					<i class="bi bi-github"></i> View on GitHub
-				</a>
-			</div>
-		</div>
-	</section>
-
-	<!-- Footer -->
-	<footer class="site-footer">
-		<div class="container">
-			<p class="mb-0">
-				Personal UserScripts | <a href="mailto:1110101@oczc.de">1110101@oczc.de</a>
-			</p>
-		</div>
+	<footer>
+		<p>MIT licensed. Written for my own browsing, with a lot of help from Claude. Something broken or missing? <a href="https://github.com/1110101/tampermonkey_personal_scripts/issues">Open an issue</a>.</p>
 	</footer>
 
-	<!-- Three.js (required for Vanta.js) -->
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-
-	<!-- Vanta.js WAVES Effect -->
-	<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.waves.min.js"></script>
-
-	<!-- Bootstrap 5 JS Bundle -->
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
 	<script>
-		VANTA.WAVES({
-			el: '#vanta-bg',
-			mouseControls: false,
-			touchControls: false,
-			gyroControls: false,
-			minHeight: 200,
-			minWidth: 200,
-			scale: 1,
-			scaleMobile: 1,
-			color: 0x0a3d2b,
-			shininess: 20,
-			waveHeight: 12,
-			waveSpeed: 0.6,
-			zoom: 0.8
-		});
+		// Shared content for the landing page prototypes. One entry per userscript shown on the page.
+		(() => {
+			'use strict';
 
-		const nav = document.getElementById('site-nav');
-		window.addEventListener('scroll', () => {
-			nav.classList.toggle('scrolled', window.scrollY > 60);
-		}, { passive: true });
+			const RAW = 'https://github.com/1110101/tampermonkey_personal_scripts/raw/refs/heads/main/';
+			const install = (file) => RAW + encodeURIComponent(file);
+
+			const SCRIPTS = [
+				{
+					id: 'payback',
+					name: 'PAYBACK Coupon Activator',
+					file: 'PAYBACK Coupon Activator.user.js',
+					domain: 'payback.de',
+					group: 'shopping',
+					version: '1.2.2',
+					summary: 'Activates every eCoupon on the page for you and shows what each one is really worth.',
+					features: [
+						'One button activates all coupons, with pause and stop',
+						'Waits like a person would and backs off when PAYBACK rate-limits',
+						'Shows the real saving in percent or euro on every coupon'
+					]
+				},
+				{
+					id: 'mydealz',
+					name: 'MyDealz Toolkit',
+					file: 'MyDealz Ignore Toolkit.user.js',
+					domain: 'mydealz.de',
+					group: 'shopping',
+					version: '4.4.4',
+					summary: 'Hides deals you will never buy and marks the ones you have already seen.',
+					features: [
+						'Ignore deals by keyword or one by one',
+						'Add a keyword straight from a deal title',
+						'Deals you already looked at get a visual marker'
+					]
+				},
+				{
+					id: 'corporatebenefits',
+					name: 'CorporateBenefits Toolkit',
+					file: 'CorporateBenefits Toolkit.user.js',
+					domain: 'mitarbeiterangebote.de',
+					group: 'shopping',
+					version: '1.3.1',
+					summary: 'Sorts employee offers by discount and opens shops directly instead of through the redirect overlay.',
+					features: [
+						'Sort and filter offers by discount',
+						'Shop buttons open the shop directly',
+						'Accepts the login disclaimer for you'
+					]
+				},
+				{
+					id: 'mitarbeitervorteile',
+					name: 'MitarbeiterVorteile Toolkit',
+					file: 'MitarbeiterVorteile Toolkit.user.js',
+					domain: 'mitarbeitervorteile.de',
+					group: 'shopping',
+					version: '1.0.2',
+					summary: 'Sorts and filters offers by discount percentage and makes them open in new tabs.',
+					features: [
+						'Sort and filter offers by discount',
+						'Real links, so middle-click opens a new tab',
+						'Remembers your sort order and page'
+					]
+				},
+				{
+					id: 'immoscout',
+					name: 'ImmoScout24 Toolkit',
+					file: 'ImmoScout24 Toolkit.user.js',
+					domain: 'immobilienscout24.de',
+					group: 'home',
+					version: '1.0.3',
+					summary: 'Adds price per m², an ignore button and notes to listings, and keeps prices visible on the map.',
+					features: [
+						'Price per m² on every listing',
+						'Ignore listings and keep private notes',
+						'Prices stay visible in map view',
+						'Cleaner detail pages without ads'
+					]
+				},
+				{
+					id: 'kleinanzeigen',
+					name: 'Kleinanzeigen Toolkit',
+					file: 'Kleinanzeigen Toolkit.user.js',
+					domain: 'kleinanzeigen.de',
+					group: 'home',
+					version: '5.3.2',
+					summary: 'Saves an ad with its text and images as a template so you can post it again in seconds.',
+					features: [
+						'Save title, text, price and images of an ad',
+						'Fill a new ad from a saved template'
+					]
+				},
+				{
+					id: 'photos',
+					name: 'Google Photos Toolkit',
+					file: 'Google Photos Toolkit.user.js',
+					domain: 'photos.google.com',
+					group: 'home',
+					version: '1.0.2',
+					summary: 'Go through your photos one at a time and keep or trash each with a big button or a key.',
+					features: [
+						'Keep, trash or archive photo by photo',
+						'Large buttons or keyboard shortcuts',
+						'Undo, and it resumes where you stopped'
+					]
+				},
+				{
+					id: 'paste',
+					name: 'Paste to Upload',
+					file: 'Paste to Upload.user.js',
+					domain: 'any site',
+					group: 'everywhere',
+					version: '1.1.1',
+					summary: 'Ctrl+Shift+V puts a screenshot or copied file into the upload field under your mouse.',
+					features: [
+						'Works on any file input on any site',
+						'Converts to JPEG or PDF when the field only accepts those'
+					]
+				},
+				{
+					id: 'reddit-new',
+					name: 'Reddit highlight new comments',
+					file: 'Reddit highlight new comments.user.js',
+					domain: 'reddit.com',
+					group: 'reddit',
+					version: '3.0.4',
+					summary: 'Highlights every comment posted since your last visit to a thread.',
+					features: [
+						'Remembers when you last opened each thread',
+						'Works on old.reddit and the classic layout'
+					]
+				},
+				{
+					id: 'reddit-blocked',
+					name: 'Reddit hide blocked users',
+					file: 'Reddit hide blocked users.user.js',
+					domain: 'reddit.com',
+					group: 'reddit',
+					version: '1.1.2',
+					summary: 'Removes posts and comments from people you blocked instead of leaving a placeholder.',
+					features: [
+						'Hides posts and comments completely',
+						'Works on old, new and sh.reddit'
+					]
+				},
+				{
+					id: 'osm',
+					name: 'OpenStreetMap Toolkit',
+					file: 'OpenStreetMap Toolkit.user.js',
+					domain: 'openstreetmap.org',
+					group: 'maps',
+					version: '6.3.3',
+					summary: 'Opens the place you are looking at in Google Maps, Google Earth or OpenRailwayMap.',
+					features: [
+						'Direct links to Google Maps, Google Earth and OpenRailwayMap'
+					]
+				},
+				{
+					id: 'wikipedia',
+					name: 'Wikipedia Coordinates Toolkit',
+					file: 'Wikipedia Coordinates Toolkit.user.js',
+					domain: 'wikipedia.org',
+					group: 'maps',
+					version: '1.2.2',
+					summary: 'Puts map links right next to the coordinates in a Wikipedia article.',
+					features: [
+						'Google Maps, Google Earth, OpenRailwayMap and OpenStreetMap'
+					]
+				}
+			];
+
+			// Shown only as a footnote on the page.
+			const EXTRAS = [
+				{ name: 'Zoomout with right click', file: 'Leaflet-OpenLayers-Zoomout.user.js', summary: 'Right click zooms out on Leaflet and OpenLayers maps' },
+				{ name: 'Złoty to Euro Converter', file: 'Złoty to Euro Converter.user.js', summary: 'Shows Złoty prices in euro as well' }
+			];
+
+			const GROUPS = {
+				shopping: 'Shopping and deals',
+				home: 'Flats, selling, photos',
+				everywhere: 'Every site',
+				reddit: 'Reddit',
+				maps: 'Maps'
+			};
+
+			for (const s of [...SCRIPTS, ...EXTRAS]) {s.install = install(s.file);}
+
+			globalThis.USERSCRIPTS = {
+				SCRIPTS,
+				EXTRAS,
+				GROUPS,
+				REPO: 'https://github.com/1110101/tampermonkey_personal_scripts',
+				TAMPERMONKEY: 'https://www.tampermonkey.net/'
+			};
+		})();
+	</script>
+	<script>
+		(() => {
+			'use strict';
+
+			const { SCRIPTS, EXTRAS, GROUPS } = globalThis.USERSCRIPTS;
+			const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const $ = (sel, el = document) => el.querySelector(sel);
+			const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+			const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+			const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+			const el = {
+				viewport: $('#viewport'),
+				cursor: $('#cursor'),
+				keycap: $('#keycap'),
+				toast: $('#toast'),
+				narration: $('#narration'),
+				hoverUrl: $('#hover-url'),
+				url: $('#url'),
+				tabIcon: $('#tab-icon'),
+				tabTitle: $('#tab-title'),
+				switchLabel: $('#switch-label'),
+				scriptOn: $('#script-on'),
+				replay: $('#replay'),
+				reload: $('#reload'),
+				install: $('#install'),
+				overlay: $('.overlay'),
+			};
+
+			const LEGEND = '<span class="legend-swatch"></span>Added by the script';
+			const favicon = (domain) => `https://www.google.com/s2/favicons?sz=32&domain=${domain}`;
+			const siteHead = (domain, nav = [], right = '') =>
+				`<header class="s-head"><b>${domain}</b><nav>${nav.map(n => `<span>${n}</span>`).join('')}</nav>${right ? `<div class="s-right">${right}</div>` : ''}</header>`;
+
+			// FLIP reorder animation for list children
+			const flip = (container, mutate) => {
+				const before = new Map([...container.children].map(c => [c, c.getBoundingClientRect()]));
+				mutate();
+				if (REDUCED) {
+					return;
+				}
+				for (const c of container.children) {
+					const a = before.get(c);
+					if (!a) {
+						continue;
+					}
+					const b = c.getBoundingClientRect();
+					const dx = a.left - b.left;
+					const dy = a.top - b.top;
+					if (dx || dy) {
+						c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+					}
+				}
+			};
+
+			const icons = {
+				maps: '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4zm0 5.5A1.5 1.5 0 1 1 6 2.5a1.5 1.5 0 0 1 0 3z"/></svg>',
+				earth: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6" cy="6" r="5"/><path d="M1 6h10M6 1c2 2.5 2 7.5 0 10M6 1c-2 2.5-2 7.5 0 10"/></svg>',
+				railway: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3.5 1 2 11M8.5 1 10 11M2.8 3.5h6.4M2.4 6.5h7.2M2.1 9.5h7.8"/></svg>',
+				osm: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 2.5 4.3 1l3.4 1.5L11 1v8.5L7.7 11 4.3 9.5 1 11z"/></svg>',
+			};
+
+			// ── Demos ──────────────────────────────────────────
+
+			const DEMOS = {
+				payback: {
+					url: ['https://www.', 'payback.de', '/coupons'],
+					title: 'Ihre eCoupons',
+					off: 'Script off: every coupon needs its own click, and the labels stay in °P.',
+					render(root, on, api) {
+						const coupons = [
+							['Drogerie', '6fach °P', 'ab 2 € Einkaufswert', '3 %', 'lo', '6fach × 0,5 % Basis (1 °P pro 2 €, 1 °P = 1 ct) = 3 % vom Einkaufswert, also 3,00 € pro 100 €.'],
+							['Supermarkt', '500 EXTRA °P', 'ab 50 € Einkaufswert', '5,00 €', 'eur', '500 °P = 5,00 €, fester Betrag unabhängig vom Einkaufswert.'],
+							['Tankstelle', '4fach °P', 'auf Kraftstoff', '2 ct/l', 'lo', '4fach × 1 °P pro 2 Liter = 2 ct Ersparnis pro Liter.'],
+							['Online-Shop', '20fach °P', 'auf den gesamten Einkauf', '10 %', 'hi', '20fach × 0,5 % Basis = 10 % vom Einkaufswert, also 10,00 € pro 100 €.'],
+							['Baumarkt', 'BIS ZU 1500 °P', 'gestaffelt nach Einkaufswert', 'bis 15,00 €', 'eur', '1500 °P = 15,00 €, Höchstwert unabhängig vom Einkaufswert.'],
+							['Modehaus', '10fach °P', 'ab 30 € Einkaufswert', '5 %', 'mid', '10fach × 0,5 % Basis = 5 % vom Einkaufswert, also 5,00 € pro 100 €.'],
+						];
+						root.innerHTML = `<div class="site">
+							${siteHead('payback.de', ['Coupons', 'Partner', 'Prämien', 'Mein PAYBACK'])}
+							<div class="s-body">
+								<h2 class="s-h">Ihre eCoupons</h2>
+								<div class="pb-grid">${coupons.map(([p, l, c, b, t, tip]) => `
+									<article class="pb-c">
+										<div class="pb-top"><span class="pb-p">${p}</span>${on ? `<span class="mod pb-b t-${t}" title="${esc(tip)}">${b}</span>` : ''}</div>
+										<div class="pb-l">${l}</div>
+										<div class="pb-cond">${c}</div>
+										<button class="s-btn pb-act" type="button">Jetzt aktivieren</button>
+									</article>`).join('')}
+								</div>
+							</div>
+							${on ? `<aside class="mod pb-panel" aria-label="Coupon Activator">
+								<div class="pb-ph"><b>Coupon Activator</b><span class="pb-count">Aktiviert 0 / ${coupons.length}</span></div>
+								<div class="pb-ctl">
+									<button class="m-btn" type="button" data-a="start">Start</button>
+									<button class="m-btn" type="button" data-a="pause" disabled>Pause</button>
+									<button class="m-btn" type="button" data-a="stop" disabled>Stopp</button>
+								</div>
+								<p class="pb-log" aria-live="polite">Bereit.</p>
+							</aside>` : ''}
+						</div>`;
+
+						const acts = $$('.pb-act', root);
+						const count = $('.pb-count', root);
+						const log = (t) => { const l = $('.pb-log', root); if (l) { l.textContent = t; } };
+						let done = 0;
+						let running = false;
+						let paused = false;
+
+						const activate = (b) => {
+							b.textContent = 'Aktiviert';
+							b.disabled = true;
+							b.closest('.pb-c').classList.add('is-done');
+							done++;
+							if (count) {
+								count.textContent = `Aktiviert ${done} / ${acts.length}`;
+							}
+						};
+
+						const setButtons = () => {
+							if (!on) {
+								return;
+							}
+							$('[data-a=start]', root).disabled = running;
+							$('[data-a=pause]', root).disabled = !running;
+							$('[data-a=pause]', root).textContent = paused ? 'Weiter' : 'Pause';
+							$('[data-a=stop]', root).disabled = !running;
+						};
+
+						const loop = async () => {
+							while (running && api.alive()) {
+								if (paused) {
+									await sleep(100);
+									continue;
+								}
+								const next = acts.find(b => !b.disabled);
+								if (!next) {
+									log('Keine weiteren Coupons gefunden.');
+									running = false;
+									break;
+								}
+								await sleep(REDUCED ? 0 : 520 + Math.random() * 480);
+								if (!running || paused || !api.alive() || next.disabled) {
+									continue;
+								}
+								activate(next);
+								log(`Aktiviert: ${next.closest('.pb-c').querySelector('.pb-p').textContent}`);
+							}
+							if (api.alive()) {
+								setButtons();
+							}
+						};
+
+						root.addEventListener('click', (e) => {
+							const act = e.target.closest('.pb-act');
+							if (act && !act.disabled) {
+								activate(act);
+								return;
+							}
+							const a = e.target.closest('[data-a]')?.dataset.a;
+							if (a === 'start' && !running) {
+								running = true;
+								paused = false;
+								log('Läuft.');
+								setButtons();
+								loop();
+							} else if (a === 'pause' && running) {
+								paused = !paused;
+								log(paused ? 'Pausiert.' : 'Fortgesetzt.');
+								setButtons();
+							} else if (a === 'stop' && running) {
+								running = false;
+								paused = false;
+								log('Stopp angefordert.');
+								setButtons();
+							}
+						});
+					},
+					async run(c, root) {
+						c.say('The script puts the real saving on every coupon: percent, euro, or cent per litre.');
+						await c.move($('.t-hi', root));
+						await c.wait(1700);
+						c.say('Start activates the coupons one after another, with pauses like a person would make.');
+						await c.click($('[data-a=start]', root));
+						await c.until(() => $$('.pb-act:disabled', root).length >= 3);
+						await c.click($('[data-a=pause]', root));
+						c.say('Pause and stop work at any time. When PAYBACK rate-limits, it backs off on its own.');
+						await c.wait(1800);
+						await c.click($('[data-a=pause]', root));
+						await c.until(() => $('.pb-log', root).textContent.startsWith('Keine'));
+						c.say('All six coupons active. Hover a badge to see how the saving is calculated.');
+					},
+				},
+
+				mydealz: {
+					url: ['https://www.', 'mydealz.de', '/'],
+					title: 'Die besten Deals',
+					off: 'Script off: every deal stays, including the ones you have already read.',
+					render(root, on, api) {
+						const deals = [
+							['Kaffeekapseln, 100 Stück in fünf Sorten', '19,99 €', 'Drogerie', '412°', true],
+							['Akku-Bohrschrauber 18 V mit zwei Akkus', '59 €', 'Baumarkt', '287°', false],
+							['USB-C-Ladegerät 65 W mit drei Anschlüssen', '24,95 €', 'Elektronikmarkt', '198°', true],
+							['Saugroboter mit Absaugstation', '199 €', 'Kaufhaus', '241°', false],
+							['Kaffeekapseln Probierset, 40 Stück', '9,49 €', 'Online-Shop', '156°', false],
+							['Laufschuhe im Sale, viele Größen', '49,95 €', 'Sporthändler', '133°', false],
+						];
+						const s = { keywords: [], ignored: new Set(), hideRead: false };
+						root.innerHTML = `<div class="site">
+							${siteHead('mydealz.de', ['Deals', 'Gutscheine', 'Diskussionen'])}
+							<div class="s-body">
+								${on ? `<div class="mod tbar md-bar">
+									<label for="md-kw">Keywords</label>
+									<input id="md-kw" type="text" placeholder="Keyword eingeben, Enter" autocomplete="off">
+									<span class="md-chips"></span>
+									<button class="m-btn md-read" type="button" aria-pressed="false" title="Gelesene Artikel verstecken">Gelesene verstecken</button>
+								</div>` : ''}
+								<div class="md-list">${deals.map(([t, p, m, d, read], i) => `
+									<div class="cl" data-i="${i}"><article class="md-d${on && read ? ' is-read' : ''}">
+										<span class="md-temp">${d}</span>
+										<div class="md-main">
+											<h3><span class="md-title">${t}</span>${on ? '<button class="mod md-kwadd" type="button" title="Keyword aus Titel hinzufügen" aria-label="Keyword aus Titel hinzufügen">+</button>' : ''}</h3>
+											<div class="md-meta"><b>${p}</b>${m}</div>
+										</div>
+										${on ? '<button class="mod md-ign" type="button" title="Artikel ignorieren" aria-label="Artikel ignorieren">✕</button>' : '<span></span>'}
+										<button class="s-btn" type="button">Zum Deal</button>
+									</article></div>`).join('')}
+								</div>
+							</div>
+						</div>`;
+						if (!on) {
+							return;
+						}
+
+						const rows = $$('.md-list .cl', root);
+						const input = $('#md-kw', root);
+						const apply = () => {
+							for (const row of rows) {
+								const i = Number(row.dataset.i);
+								const title = deals[i][0].toLowerCase();
+								const hit = s.keywords.some(k => title.includes(k.toLowerCase()));
+								row.classList.toggle('gone', hit || s.ignored.has(i) || (s.hideRead && deals[i][4]));
+							}
+							$('.md-chips', root).innerHTML = s.keywords.map((k, i) =>
+								`<span class="md-chip">${esc(k)}<button type="button" data-rm="${i}" aria-label="${esc(k)} entfernen">✕</button></span>`).join('');
+						};
+
+						input.addEventListener('keydown', (e) => {
+							if (e.key === 'Enter' && input.value.trim()) {
+								s.keywords.push(input.value.trim());
+								input.value = '';
+								apply();
+							}
+						});
+						root.addEventListener('click', (e) => {
+							const t = e.target;
+							if (t.closest('[data-rm]')) {
+								s.keywords.splice(Number(t.closest('[data-rm]').dataset.rm), 1);
+								apply();
+							} else if (t.closest('.md-ign')) {
+								s.ignored.add(Number(t.closest('.cl').dataset.i));
+								apply();
+							} else if (t.closest('.md-kwadd')) {
+								input.value = t.closest('.md-d').querySelector('.md-title').textContent;
+								input.focus();
+								input.select();
+								api.say('The title lands in the keyword field. Shorten it to the part you never want to see, then press Enter.');
+							} else if (t.closest('.md-read')) {
+								s.hideRead = !s.hideRead;
+								const b = t.closest('.md-read');
+								b.setAttribute('aria-pressed', String(s.hideRead));
+								b.textContent = s.hideRead ? 'Gelesene zeigen' : 'Gelesene verstecken';
+								api.toast(s.hideRead ? 'Gelesene Artikel werden versteckt' : 'Gelesene Artikel werden angezeigt');
+								apply();
+							}
+						});
+					},
+					async run(c, root) {
+						c.say('Deals you already opened get a marker on the left.');
+						await c.move($('.is-read', root), { x: .02 });
+						await c.wait(1500);
+						c.say('Type a keyword and every deal that contains it disappears.');
+						await c.type($('#md-kw', root), 'Kaffeekapseln', true);
+						await c.wait(1300);
+						c.say('Or ignore a single deal with the cross.');
+						await c.click($$('.md-ign', root)[5]);
+						await c.wait(1100);
+						await c.click($('.md-read', root));
+						c.say('Read deals can be hidden too. What is left is new to you.');
+					},
+				},
+
+				corporatebenefits: {
+					url: ['https://firma.', 'mitarbeiterangebote.de', '/overview/mode'],
+					title: 'Angebote',
+					off: 'Script off: offers come in the portal\'s order, and every shop button goes through a redirect overlay.',
+					render(root, on, api) {
+						const offers = [['Sportmode', '< 25% Rabatt', 25], ['Elektronik', '8% Rabatt', 8], ['Reisen', '15% Rabatt', 15], ['Brillen', '30% Rabatt', 30], ['Möbel', '12% Rabatt', 12], ['Kosmetik', '20% Rabatt', 20]];
+						const band = (v) => (v <= 12 ? 'low' : v <= 20 ? 'medium' : 'high');
+						const s = { sort: 'off', filter: 'all' };
+						const SORT = { off: ['—', 'Sort off', 'desc'], desc: ['↓', 'Highest first', 'asc'], asc: ['↑', 'Lowest first', 'off'] };
+						root.innerHTML = `<div class="site" style="position:relative;min-height:100%">
+							${siteHead('mitarbeiterangebote.de', ['Angebote', 'Kategorien', 'Merkliste'])}
+							<div class="s-body">
+								<h2 class="s-h">Mode und Accessoires</h2>
+								${on ? `<div class="mod tbar">
+									<button class="m-btn cb-sort" type="button">— Sort off</button>
+									<span class="lbl" id="cb-fl">Filter</span>
+									<div class="seg" role="group" aria-labelledby="cb-fl">
+										${['all:All', 'high:High', 'medium:Medium', 'low:Low'].map(x => { const [k, l] = x.split(':'); return `<button class="m-btn" type="button" data-f="${k}" aria-pressed="${k === 'all'}">${l}</button>`; }).join('')}
+									</div>
+								</div>` : ''}
+								<div class="cb-list">${offers.map(([n, t, v]) => `
+									<div class="cl" data-v="${v}" data-b="${band(v)}"><article class="cb-o">
+										<div class="ph"></div>
+										<div><h3>${n}</h3><p>${t}</p></div>
+										<button class="${on ? 'mod m-btn' : 's-btn'} cb-shop" type="button"${on ? ` data-href="https://shop.example/${n.toLowerCase()}"` : ''}>Zum Shop</button>
+									</article></div>`).join('')}
+								</div>
+							</div>
+						</div>`;
+						const list = $('.cb-list', root);
+						const original = [...list.children];
+						const apply = () => {
+							flip(list, () => {
+								const rows = s.sort === 'off' ? original : [...original].sort((a, b) => (s.sort === 'desc' ? b.dataset.v - a.dataset.v : a.dataset.v - b.dataset.v));
+								list.append(...rows);
+							});
+							for (const r of original) {
+								r.classList.toggle('gone', s.filter !== 'all' && r.dataset.b !== s.filter);
+							}
+						};
+						root.addEventListener('click', (e) => {
+							const t = e.target;
+							if (t.closest('.cb-sort')) {
+								s.sort = SORT[s.sort][2];
+								t.closest('.cb-sort').textContent = `${SORT[s.sort][0]} ${SORT[s.sort][1]}`;
+								apply();
+							} else if (t.closest('[data-f]')) {
+								s.filter = t.closest('[data-f]').dataset.f;
+								$$('[data-f]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === s.filter)));
+								apply();
+							} else if (t.closest('.cb-shop')) {
+								if (on) {
+									api.say('Opens the partner shop straight away in a new tab. No overlay.');
+									api.toast('Shop opened in a new tab');
+								} else {
+									const m = document.createElement('div');
+									m.className = 's-modal-back';
+									m.innerHTML = '<div class="s-modal" role="dialog" aria-label="Weiterleitung"><p>Sie werden jetzt zum Partner weitergeleitet. Bitte bestätigen Sie, um fortzufahren.</p><div><button class="s-btn" type="button">Abbrechen</button><button class="s-btn" type="button">Weiter</button></div></div>';
+									m.addEventListener('click', ev => { if (ev.target.closest('button') || ev.target === m) { m.remove(); } });
+									root.firstElementChild.append(m);
+									api.say('Without the script, every shop button goes through this overlay first.');
+								}
+							}
+						});
+					},
+					async run(c, root) {
+						c.say('The offers arrive in whatever order the portal likes.');
+						await c.wait(1200);
+						c.say('One click sorts them by discount, highest first.');
+						await c.click($('.cb-sort', root));
+						await c.wait(1500);
+						c.say('The filter splits all discounts into low, medium and high.');
+						await c.click($('[data-f=high]', root));
+						await c.wait(1500);
+						await c.click($('.cb-list .cl:not(.gone) .cb-shop', root));
+						await c.wait(900);
+					},
+				},
+
+				mitarbeitervorteile: {
+					url: ['https://firma.', 'mitarbeitervorteile.de', '/offers.action'],
+					title: 'Angebote',
+					off: 'Script off: offers are not real links, so middle-click does nothing, and the sort order resets on every visit.',
+					render(root, on, api) {
+						const all = [['Mode', 18], ['Technik', 6], ['Reisen', 12], ['Sport', 25], ['Haushalt', 9], ['Kino', 30], ['Brillen', 20], ['Fitness', 40], ['Bücher', 5], ['Mobilfunk', 15], ['Möbel', 10], ['Wein', 22]];
+						const lvl = (v) => (v <= 10 ? 'low' : v <= 20 ? 'mid' : 'high');
+						const st = api.state;
+						if (!on || !st.sort) {
+							Object.assign(st, { sort: 'off', filter: 'all', page: 1 });
+						}
+						const SORTS = [['desc', 'Höchste zuerst'], ['asc', 'Niedrigste zuerst'], ['off', 'Sortierung aus']];
+						const FILTERS = [['all', 'Alle'], ['high', 'Hoch'], ['mid', 'Mittel'], ['low', 'Niedrig']];
+						const draw = () => {
+							let items = all.slice((st.page - 1) * 6, st.page * 6);
+							if (st.sort !== 'off') {
+								items = [...items].sort((a, b) => (st.sort === 'desc' ? b[1] - a[1] : a[1] - b[1]));
+							}
+							return items.map(([n, v], i) => {
+								const id = 10400 + all.findIndex(x => x[0] === n);
+								const inner = `<div class="ph"></div><b>${v} % Rabatt</b><span>${n}</span>`;
+								return on
+									? `<a class="mv-t lvl-${lvl(v)}" href="https://firma.mitarbeitervorteile.de/offer.action?id=${id}" data-key="${n}">${inner}</a>`
+									: `<div class="mv-t lvl-${lvl(v)}" role="link" tabindex="0" data-key="${n}" data-i="${i}">${inner}</div>`;
+							}).join('');
+						};
+						root.innerHTML = `<div class="site">
+							${siteHead('mitarbeitervorteile.de', ['Angebote', 'Neu', 'Favoriten'])}
+							<div class="s-body">
+								<h2 class="s-h">Alle Angebote</h2>
+								${on ? `<div class="mod tbar">
+									<div class="seg" role="group" aria-label="Sortierung">${SORTS.map(([k, l]) => `<button class="m-btn" type="button" data-s="${k}" aria-pressed="${st.sort === k}">${l}</button>`).join('')}</div>
+									<div class="seg" role="group" aria-label="Filter">${FILTERS.map(([k, l]) => `<button class="m-btn" type="button" data-f="${k}" aria-pressed="${st.filter === k}">${l}</button>`).join('')}</div>
+								</div>` : ''}
+								<div class="mv-grid">${draw()}</div>
+								<div class="mv-pager">Seite ${[1, 2].map(p => `<button class="s-btn" type="button" data-p="${p}"${p === st.page ? ' aria-current="page"' : ''}>${p}</button>`).join('')}</div>
+							</div>
+						</div>`;
+						const grid = $('.mv-grid', root);
+						const applyFilter = () => {
+							for (const k of ['low', 'mid', 'high']) {
+								grid.classList.toggle(`is-hidden-${k}`, st.filter !== 'all' && st.filter !== k);
+							}
+						};
+						applyFilter();
+						if (api.reason === 'reload' && on && st.sort !== 'off') {
+							api.say(`Reloaded. Still sorted by ${SORTS.find(x => x[0] === st.sort)[1]}, still on page ${st.page}.`);
+						}
+
+						root.addEventListener('click', (e) => {
+							const t = e.target;
+							if (t.closest('[data-s]')) {
+								st.sort = t.closest('[data-s]').dataset.s;
+								$$('[data-s]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === st.sort)));
+								flip(grid, () => {
+									const keyed = new Map([...grid.children].map(c => [c.dataset.key, c]));
+									const tmp = document.createElement('div');
+									tmp.innerHTML = draw();
+									grid.append(...[...tmp.children].map(c => keyed.get(c.dataset.key)));
+								});
+							} else if (t.closest('[data-f]')) {
+								st.filter = t.closest('[data-f]').dataset.f;
+								$$('[data-f]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.filter)));
+								applyFilter();
+							} else if (t.closest('[data-p]')) {
+								st.page = Number(t.closest('[data-p]').dataset.p);
+								grid.innerHTML = draw();
+								$$('[data-p]', root).forEach(b => (Number(b.dataset.p) === st.page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+							} else if (t.closest('.mv-t')) {
+								e.preventDefault();
+								api.say(on ? 'A real link: middle-click or Ctrl+click opens the offer in a new tab.' : 'The offer opens in this tab via JavaScript. Middle-click does nothing.');
+							}
+						});
+						root.addEventListener('auxclick', (e) => {
+							if (e.target.closest('a.mv-t')) {
+								e.preventDefault();
+								api.toast('Offer opened in a new tab');
+							}
+						});
+					},
+					async run(c, root) {
+						c.say('Sort the offers by discount, highest first.');
+						await c.click($('[data-s=desc]', root));
+						await c.wait(1300);
+						c.say('Every offer is a real link now. The status bar shows where it goes.');
+						await c.move($('.mv-t', root));
+						await c.wait(1600);
+						await c.click($('[data-p="2"]', root));
+						c.say('Go to page 2, then reload the page.');
+						await c.wait(1100);
+						await c.key('F5', () => el.reload.click());
+					},
+				},
+
+				immoscout: {
+					url: ['https://www.', 'immobilienscout24.de', '/Suche/de/berlin/berlin/wohnung-mieten'],
+					title: 'Wohnungen mieten in Berlin',
+					off: 'Script off: no price per m², no way to hide listings, and the map only shows dots.',
+					render(root, on, api) {
+						const st = api.state;
+						st.notes ??= {};
+						st.ignored ??= {};
+						const L = [
+							['3-Zimmer-Altbau mit Balkon', 'Friedrichshain, Berlin', 1290, 72, [38, 30], 3],
+							['Helle 2-Zimmer-Wohnung, saniert', 'Neukölln, Berlin', 890, 54, [62, 72], 2],
+							['Dachgeschoss mit Blick, 4 Zimmer', 'Prenzlauer Berg, Berlin', 2150, 98, [30, 64], 4],
+						];
+						const nf = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+						const nf0 = new Intl.NumberFormat('de-DE');
+						root.innerHTML = `<div class="site">
+							${siteHead('immobilienscout24.de', ['Mieten', 'Kaufen', 'Merkzettel'])}
+							<div class="s-body">
+								<h2 class="s-h">Wohnungen zur Miete in Berlin</h2>
+								<div class="is-wrap">
+									<div>${L.map(([t, a, p, m, , rooms], i) => `
+										<div class="cl"><article class="is-l${on && st.ignored[i] ? ' is-ignored' : ''}" data-i="${i}">
+											<div class="ph"></div>
+											<div>
+												<h3>${t}</h3>
+												<p class="is-addr">${a}</p>
+												<div class="is-facts"><b>${nf0.format(p)} €</b><span>Kaltmiete</span><b>${m} m²</b><span>${rooms} Zi.</span>${on ? `<span class="mod is-ppm">${nf.format(p / m)} €/m²</span>` : ''}</div>
+												${on ? `<div class="is-act">
+													<button class="m-btn is-ign" type="button">${st.ignored[i] ? '✕ Ignoriert' : 'Ignorieren'}</button>
+													<textarea class="mod is-note" rows="1" placeholder="Notiz zum Exposé" aria-label="Notiz">${esc(st.notes[i] ?? '')}</textarea>
+												</div>` : ''}
+											</div>
+										</article></div>`).join('')}
+									</div>
+									<div class="is-map" aria-label="Karte">${L.map(([, , p, , [x, y]]) => on
+										? `<span class="mod is-pin price" style="left:${x}%;top:${y}%">${nf0.format(p)} €</span>`
+										: `<span class="is-pin dot" style="left:${x}%;top:${y}%"></span>`).join('')}
+									</div>
+								</div>
+							</div>
+						</div>`;
+						root.addEventListener('click', (e) => {
+							const b = e.target.closest('.is-ign');
+							if (!b) {
+								return;
+							}
+							const card = b.closest('.is-l');
+							const i = card.dataset.i;
+							st.ignored[i] = !st.ignored[i];
+							card.classList.toggle('is-ignored', st.ignored[i]);
+							b.textContent = st.ignored[i] ? '✕ Ignoriert' : 'Ignorieren';
+						});
+						root.addEventListener('input', (e) => {
+							if (e.target.matches('.is-note')) {
+								st.notes[e.target.closest('.is-l').dataset.i] = e.target.value;
+							}
+						});
+					},
+					async run(c, root) {
+						c.say('Every listing gets its price per square metre, so you can compare at a glance.');
+						await c.move($$('.is-ppm', root)[2]);
+						await c.wait(1600);
+						c.say('Not interested? Ignore it, and it stays greyed out next time.');
+						await c.click($$('.is-ign', root)[2]);
+						await c.wait(1100);
+						c.say('Private notes stay with the listing.');
+						await c.type($('.is-note', root), 'Besichtigung Do 18 Uhr, Balkon nach Süden');
+						await c.wait(800);
+						c.say('And the map keeps showing prices instead of plain dots.');
+						await c.move($('.is-pin', root));
+						await c.wait(1000);
+					},
+				},
+
+				kleinanzeigen: {
+					url: ['https://www.', 'kleinanzeigen.de', '/p-anzeige-aufgeben-schritt2.html'],
+					title: 'Anzeige aufgeben',
+					off: 'Script off: when an ad expires, you type it in again and upload every photo again.',
+					render(root, on, api) {
+						const st = api.state;
+						const AD = { name: 'Fahrradanhänger für zwei Kinder', price: '120', text: 'Gut erhalten, mit Regenverdeck und Sicherheitsfahne. Abholung in Leipzig-Gohlis.', imgs: ['#9DB4A0', '#C9B48E', '#7F95AB'] };
+						st.templates ??= [{ name: 'Winterreifen 205/55 R16', price: '180', text: 'Vier Reifen auf Stahlfelgen, 6 mm Profil.', imgs: ['#5E6670', '#8A9099'] }];
+						const fill = (ad) => {
+							$('#ka-t', root).value = ad?.name ?? '';
+							$('#ka-p', root).value = ad?.price ?? '';
+							$('#ka-d', root).value = ad?.text ?? '';
+							$('.ka-imgs', root).innerHTML = [0, 1, 2].map(i => (ad?.imgs[i] ? `<div class="ka-img" style="background:${ad.imgs[i]}"></div>` : '<div class="ka-img empty"></div>')).join('');
+							$$('.ka-f input, .ka-f textarea', root).forEach(f => f.classList.toggle('is-filled', Boolean(ad) && on));
+							if (ad) {
+								setTimeout(() => $$('.is-filled', root).forEach(f => f.classList.remove('is-filled')), 900);
+							}
+						};
+						const list = () => (st.templates.length ? st.templates.map((t, i) => `<li><span>${esc(t.name)}</span><button class="m-btn" type="button" data-load="${i}">Laden</button><button class="s-btn" type="button" data-del="${i}" aria-label="${esc(t.name)} löschen">Löschen</button></li>`).join('') : '');
+						root.innerHTML = `<div class="site">
+							${siteHead('kleinanzeigen.de', ['Anzeige aufgeben', 'Meine Anzeigen', 'Nachrichten'])}
+							<div class="s-body">
+								<h2 class="s-h">Anzeigendetails</h2>
+								<div class="ka-wrap">
+									<div class="ka-f">
+										<label>Titel<input id="ka-t" type="text"></label>
+										<label>Preis in €<input id="ka-p" type="text" inputmode="numeric"></label>
+										<label>Beschreibung<textarea id="ka-d"></textarea></label>
+										<div><span class="pu-lbl">Bilder</span><div class="ka-imgs"></div></div>
+									</div>
+									${on ? `<aside class="mod ka-panel" aria-label="Vorlagen">
+										<h3>Vorlagen</h3>
+										<button class="m-btn" type="button" data-save>Speichern</button>
+										<ul>${list()}</ul>
+									</aside>` : ''}
+								</div>
+							</div>
+						</div>`;
+						fill(api.reason === 'reload' ? null : AD);
+						$$('.is-filled', root).forEach(f => f.classList.remove('is-filled'));
+						const refresh = () => { $('.ka-panel ul', root).innerHTML = list(); };
+						root.addEventListener('click', (e) => {
+							const t = e.target;
+							if (t.closest('[data-save]')) {
+								const name = $('#ka-t', root).value.trim() || 'Unbenannte Gruppe';
+								const imgs = $$('.ka-img:not(.empty)', root).map(i => i.style.background);
+								st.templates = st.templates.filter(x => x.name !== name);
+								st.templates.unshift({ name, price: $('#ka-p', root).value, text: $('#ka-d', root).value, imgs });
+								refresh();
+								api.toast('Vorlage gespeichert!');
+							} else if (t.closest('[data-load]')) {
+								fill(st.templates[Number(t.closest('[data-load]').dataset.load)]);
+								api.toast('Vorlage geladen!');
+							} else if (t.closest('[data-del]')) {
+								st.templates.splice(Number(t.closest('[data-del]').dataset.del), 1);
+								refresh();
+								api.toast('Vorlage gelöscht!');
+							}
+						});
+						root.addEventListener('ka:clear', () => fill(null));
+					},
+					async run(c, root) {
+						c.say('You wrote this ad once, with three photos.');
+						await c.wait(1300);
+						c.say('Save it as a template: title, text, price and all images.');
+						await c.click($('[data-save]', root));
+						await c.wait(1400);
+						c.say('Weeks later the ad has expired and you start from an empty form.');
+						root.dispatchEvent(new Event('ka:clear'));
+						await c.wait(1400);
+						c.say('One click on Laden and everything is back, photos included.');
+						await c.click($('[data-load="0"]', root));
+						await c.wait(900);
+					},
+				},
+
+				photos: {
+					url: ['https://', 'photos.google.com', '/'],
+					title: 'Fotos',
+					off: 'Script off: you clean up by selecting photos in the grid, one checkbox at a time.',
+					render(root, on, api) {
+						const st = api.state;
+						const tones = [['#9FC1DB', '#6F8F5E'], ['#E6B98C', '#A26B4A'], ['#B4C8D6', '#40566B'], ['#D9D1C0', '#8C8172'], ['#F0C9A0', '#5E7A99'], ['#A7C4A0', '#4F6B48'], ['#C3B6D9', '#6C5E86'], ['#E5D9A6', '#A39250'], ['#9FB8C0', '#56707A'], ['#E3A99A', '#7D4F45'], ['#BCD1C4', '#617D6C'], ['#D6C3AE', '#7A6450']];
+						const photo = (i) => `background:linear-gradient(${tones[i][0]} 0 58%, ${tones[i][1]} 58% 100%)`;
+						const s = { open: false, idx: 0, gone: new Set(), undo: [] };
+						root.innerHTML = `<div class="site" style="position:relative;min-height:100%">
+							${siteHead('photos.google.com', ['Fotos', 'Alben', 'Teilen'], on ? '<button class="mod m-btn" type="button" data-gp="menu">Aussortieren</button>' : '')}
+							<div class="s-body">
+								<p class="gp-day">Sa., 23. Nov.</p>
+								<div class="gp-grid">${tones.map((_, i) => `<div class="gp-ph" data-i="${i}" style="${photo(i)}"></div>`).join('')}</div>
+							</div>
+						</div>`;
+						if (!on) {
+							return;
+						}
+						const site = root.firstElementChild;
+						const close = (sel) => $(sel, site)?.remove();
+						const thumbs = $$('.gp-ph', root);
+						const visible = () => tones.map((_, i) => i).filter(i => !s.gone.has(i));
+						const show = (dir = 1) => {
+							const p = $('.gp-photo', site);
+							if (!p) {
+								return;
+							}
+							p.setAttribute('style', photo(s.idx));
+							p.setAttribute('aria-label', `Foto ${s.idx + 1}`);
+							if (!REDUCED) {
+								p.animate([{ transform: `translateX(${dir * 24}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+							}
+						};
+						const step = (dir) => {
+							const v = visible();
+							const pos = v.indexOf(s.idx);
+							const next = v[pos + dir] ?? v.find(i => (dir > 0 ? i > s.idx : i < s.idx));
+							if (next === undefined) {
+								api.toast(dir > 0 ? 'Kein weiteres Foto in dieser Richtung' : 'Kein Foto davor');
+								return false;
+							}
+							s.idx = next;
+							show(dir);
+							return true;
+						};
+						const remove = (kind) => {
+							const i = s.idx;
+							s.gone.add(i);
+							s.undo.push(i);
+							thumbs[i].closest('.gp-ph').style.display = 'none';
+							if (!step(1)) {
+								step(-1);
+							}
+							api.say(kind === 'trash' ? 'In den Papierkorb. Z holt das Foto zurück.' : 'Archiviert.');
+						};
+						const actions = {
+							keep: () => step(1),
+							back: () => step(-1),
+							trash: () => remove('trash'),
+							archive: () => remove('archive'),
+							undo: () => {
+								const i = s.undo.pop();
+								if (i === undefined) {
+									return;
+								}
+								s.gone.delete(i);
+								thumbs[i].style.display = '';
+								s.idx = i;
+								show(-1);
+								api.toast('Wiederhergestellt');
+							},
+							exit: () => {
+								s.open = false;
+								st.resume = { idx: s.idx, at: new Date() };
+								close('.gp-tri');
+								api.say('Stopped. Next time the menu offers to continue from here.');
+							},
+						};
+						const openTriage = (from) => {
+							close('.gp-menu');
+							s.open = true;
+							s.idx = from;
+							const t = document.createElement('div');
+							t.className = 'gp-tri mod';
+							t.innerHTML = `<div class="gp-photo" role="img"></div>
+								<div class="gp-big">
+									<button type="button" data-gp="back">Zurück<span class="gp-hint">←  B</span></button>
+									<button type="button" class="trash" data-gp="trash">Papierkorb<span class="gp-hint">D  ↓  Entf</span></button>
+									<button type="button" class="keep" data-gp="keep">Behalten<span class="gp-hint">→  K  Enter</span></button>
+								</div>
+								<div class="gp-small">
+									<button type="button" data-gp="undo">Rückgängig <span class="gp-hint">Z</span></button>
+									<button type="button" data-gp="archive">Archivieren <span class="gp-hint">A</span></button>
+									<button type="button" data-gp="exit">Beenden <span class="gp-hint">Esc</span></button>
+								</div>`;
+							site.append(t);
+							show(0);
+							el.viewport.focus({ preventScroll: true });
+						};
+						root.addEventListener('click', (e) => {
+							const a = e.target.closest('[data-gp]')?.dataset.gp;
+							if (a === 'menu') {
+								if ($('.gp-menu', site)) {
+									close('.gp-menu');
+									return;
+								}
+								const m = document.createElement('div');
+								m.className = 'gp-menu';
+								const fmt = st.resume ? st.resume.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+								m.innerHTML = `${st.resume ? `<button type="button" data-gp="resume">Fortsetzen<small>Letzter Stand: heute, ${fmt}</small></button>` : ''}
+									<button type="button" data-gp="first">Beim ersten sichtbaren Foto starten<small>Vorher an die gewünschte Stelle scrollen</small></button>`;
+								site.append(m);
+							} else if (a === 'first') {
+								openTriage(visible()[0]);
+							} else if (a === 'resume') {
+								openTriage(st.resume.idx);
+							} else if (a && actions[a]) {
+								actions[a]();
+							}
+						});
+						api.onKey((e) => {
+							if (!s.open) {
+								return false;
+							}
+							const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+							const map = { k: 'keep', Enter: 'keep', ArrowRight: 'keep', d: 'trash', Delete: 'trash', ArrowDown: 'trash', b: 'back', ArrowLeft: 'back', z: 'undo', a: 'archive', Escape: 'exit' };
+							if (map[k]) {
+								actions[map[k]]();
+								return true;
+							}
+							return false;
+						});
+					},
+					async run(c, root) {
+						c.say('Triage mode goes through your photos one at a time.');
+						await c.click($('[data-gp=menu]', root));
+						await c.wait(700);
+						await c.click($('[data-gp=first]', root));
+						c.say('K keeps a photo and moves on.');
+						await c.wait(900);
+						await c.key('K');
+						await c.wait(900);
+						await c.key('K');
+						await c.wait(800);
+						c.say('D sends it to the trash.');
+						await c.key('D');
+						await c.wait(1200);
+						c.say('Z brings it back.');
+						await c.key('Z');
+						await c.wait(1300);
+						c.say('Your turn: K, D, A, Z, arrow keys. Esc stops, and next time it resumes where you left off.');
+					},
+				},
+
+				paste: {
+					url: ['https://', 'example.org', '/antrag/belege'],
+					title: 'Belege hochladen',
+					noIcon: true,
+					off: 'Script off: save the screenshot as a file first, then find it in the file picker.',
+					render(root, on, api) {
+						root.innerHTML = `<div class="site">
+							${siteHead('example.org', ['Antrag', 'Belege', 'Status'])}
+							<div class="s-body">
+								<h2 class="s-h">Belege hochladen</h2>
+								<p class="s-sub">Erlaubt sind JPG oder PDF.</p>
+								<div class="pu-form">
+									<label>Beschreibung<input type="text" value="Rechnung Fahrradwerkstatt"></label>
+									<div>
+										<span class="pu-lbl" id="pu-l">Beleg</span>
+										<div class="pu-file" aria-labelledby="pu-l">
+											<input class="vh" type="file" id="pu-in" accept=".jpg,.jpeg,.pdf">
+											<label class="pu-pick" for="pu-in">Datei auswählen</label>
+											<span class="pu-name">Keine Datei ausgewählt</span>
+										</div>
+									</div>
+									<div class="pu-prev"></div>
+								</div>
+							</div>
+						</div>`;
+						const field = $('.pu-file', root);
+						const input = $('#pu-in', root);
+						let hovering = false;
+						const show = async (file, convertedFrom) => {
+							$('.pu-name', root).textContent = file.name;
+							$('.pu-prev', root).innerHTML = `<img alt="Vorschau" src="${URL.createObjectURL(file)}"><p>${esc(file.name)}, ${Math.max(1, Math.round(file.size / 1024))} KB${convertedFrom ? `<br>converted from ${convertedFrom}` : ''}</p>`;
+							try {
+								const dt = new DataTransfer();
+								dt.items.add(file);
+								input.files = dt.files;
+							} catch {
+								// Some browsers refuse to assign files; the preview still shows the result
+							}
+						};
+						const toJpeg = (blob) => new Promise((resolve, reject) => {
+							const img = new Image();
+							img.onload = () => {
+								const cv = document.createElement('canvas');
+								cv.width = img.naturalWidth;
+								cv.height = img.naturalHeight;
+								const g = cv.getContext('2d');
+								g.fillStyle = '#FFFFFF';
+								g.fillRect(0, 0, cv.width, cv.height);
+								g.drawImage(img, 0, 0);
+								cv.toBlob(b => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/jpeg', .9);
+							};
+							img.onerror = reject;
+							img.src = URL.createObjectURL(blob);
+						});
+						const accept = async (blob, name) => {
+							const isOk = /jpe?g|pdf/.test(blob.type);
+							if (isOk) {
+								await show(new File([blob], name, { type: blob.type }));
+								api.say('Pasted into the upload field.');
+								return;
+							}
+							if (!blob.type.startsWith('image/')) {
+								api.toast(`Upload field only accepts: ${input.accept}`);
+								return;
+							}
+							const jpg = await toJpeg(blob);
+							await show(new File([jpg], name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }), blob.type.replace('image/', '').toUpperCase());
+							api.say('The field only takes JPG or PDF, so the image was converted to JPEG before it went in.');
+						};
+						if (!on) {
+							return;
+						}
+						field.addEventListener('mouseenter', () => { hovering = true; field.classList.add('is-target'); });
+						field.addEventListener('mouseleave', () => { hovering = false; field.classList.remove('is-target'); });
+						api.listen(window, 'keydown', async (e) => {
+							if (!(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'v')) {
+								return;
+							}
+							if (!hovering) {
+								api.say('Point at the upload field first, then press Ctrl+Shift+V.');
+								return;
+							}
+							e.preventDefault();
+							try {
+								for (const item of await navigator.clipboard.read()) {
+									const type = item.types.find(t => t.startsWith('image/'));
+									if (type) {
+										await accept(await item.getType(type), `clipboard.${type.split('/')[1]}`);
+										return;
+									}
+								}
+								api.toast('Clipboard contains no image or file');
+							} catch {
+								api.say('The browser did not allow reading the clipboard. Try Ctrl+V while pointing at the field.');
+							}
+						});
+						api.listen(window, 'paste', async (e) => {
+							const file = e.clipboardData?.files?.[0];
+							if (!hovering || !file) {
+								return;
+							}
+							e.preventDefault();
+							await accept(file, file.name || 'clipboard.png');
+						});
+						root.addEventListener('pu:sim', async () => {
+							field.classList.add('is-target');
+							const cv = document.createElement('canvas');
+							cv.width = 480;
+							cv.height = 300;
+							const g = cv.getContext('2d');
+							g.fillStyle = '#F3F5F7'; g.fillRect(0, 0, 480, 300);
+							g.fillStyle = '#2F4858'; g.fillRect(0, 0, 480, 44);
+							g.fillStyle = '#FFFFFF'; g.fillRect(24, 70, 432, 200);
+							g.fillStyle = '#CDD4DC'; [96, 124, 152, 180].forEach((y, i) => g.fillRect(48, y, 300 - i * 40, 12));
+							g.fillStyle = '#F2B134'; g.fillRect(48, 222, 120, 28);
+							const png = await new Promise(r => cv.toBlob(r, 'image/png'));
+							await accept(png, 'Screenshot.png');
+						});
+					},
+					async run(c, root) {
+						c.say('Copy a screenshot, point at an upload field, press Ctrl+Shift+V.');
+						await c.move($('.pu-file', root), { x: .6 });
+						$('.pu-file', root).classList.add('is-target');
+						await c.wait(500);
+						await c.key('Ctrl+Shift+V', () => root.dispatchEvent(new Event('pu:sim')));
+						await c.wait(2600);
+						c.say('Your turn: copy any image, hover the field and press Ctrl+Shift+V.');
+					},
+				},
+
+				'reddit-new': {
+					url: ['https://', 'old.reddit.com', '/r/fahrrad/comments/1h2k9x/welche_kette_fuer_11fach/'],
+					title: 'Welche Kette für 11-fach? : fahrrad',
+					off: 'Script off: old.reddit gives you no way to see which comments arrived since your last visit.',
+					render(root, on, api) {
+						const C = [
+							['kettenblatt', 18, 'KMC X11 läuft bei mir seit 4000 km ohne Probleme.', 0],
+							['ritzelpaket', 7, 'Kann ich bestätigen, und der Kettenschloss-Pin ist wiederverwendbar.', 1],
+							['tretlager42', 55, 'Shimano HG601 ist kaum teurer und schaltet bei mir sauberer.', 0],
+							['schaltauge_krumm', 140, 'Vorher unbedingt die Kettenlänge messen, nicht einfach die alte abzählen.', 1],
+							['nabendynamo', 410, 'Wie viele Kilometer hat die alte Kette denn drauf?', 0],
+							['speichenspanner', 1500, 'Bei 11-fach lohnt sich eine Kettenlehre, kostet fünf Euro.', 0],
+							['ventilkappe', 3900, 'Ich wechsle immer Kette und Kassette zusammen.', 1],
+						];
+						const ago = (m) => (m < 60 ? `${m} minutes ago` : m < 1440 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`);
+						const VISITS = [['180', '3 hours ago (previous visit)'], ['1440', '1 day ago'], ['5760', '4 days ago'], ['0', 'no highlighting']];
+						root.innerHTML = `<div class="site ro">
+							${siteHead('old.reddit.com', ['r/fahrrad', 'hot', 'new', 'top'])}
+							<div class="s-body">
+								<h2 class="ro-title">Welche Kette für 11-fach?</h2>
+								<p class="ro-meta">submitted 3 days ago by pedalritter, 7 comments</p>
+								${on ? `<div class="mod ro-hl"><label for="ro-v">Highlight comments since:</label><select id="ro-v">${VISITS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>` : ''}
+								${C.map(([u, m, t, d]) => `<div class="ro-c d${d}" data-m="${m}">
+									<div class="ro-tag"><a href="#" tabindex="-1">${u}</a> ${Math.max(1, 30 - Math.round(m / 150))} points <time>${ago(m)}</time></div>
+									<p class="ro-txt">${t}</p>
+								</div>`).join('')}
+							</div>
+						</div>`;
+						if (!on) {
+							return;
+						}
+						// interpolate between the script's default colours #cce5ff (older) and #80bfff (newer)
+						const mix = (k) => {
+							const a = [0xcc, 0xe5, 0xff];
+							const b = [0x80, 0xbf, 0xff];
+							return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+						};
+						const apply = (since) => {
+							for (const c of $$('.ro-c', root)) {
+								const m = Number(c.dataset.m);
+								const isNew = since > 0 && m < since;
+								const bg = isNew ? mix(1 - m / since) : '';
+								$('.ro-txt', c).style.background = bg;
+								$('time', c).style.background = bg;
+							}
+						};
+						const sel = $('#ro-v', root);
+						sel.addEventListener('change', () => apply(Number(sel.value)));
+						apply(Number(sel.value));
+					},
+					async run(c, root) {
+						c.say('Comments since your last visit are highlighted. The newer, the stronger the blue.');
+						await c.move($('.ro-c', root));
+						await c.wait(1800);
+						c.say('Pick an older visit from the last seven days to widen the window.');
+						await c.select($('#ro-v', root), '1440');
+						await c.wait(1800);
+						await c.select($('#ro-v', root), '180');
+						await c.wait(500);
+					},
+				},
+
+				'reddit-blocked': {
+					url: ['https://www.', 'reddit.com', '/r/de/comments/1h4q2m/'],
+					title: 'Was ist euer liebster Radweg? : r/de',
+					off: 'Script off: Reddit keeps a "Blocked user" placeholder for every comment from someone you blocked.',
+					render(root, on) {
+						const C = [
+							['Elbtrailfan', 'Elberadweg zwischen Dresden und Meißen, flach und schön.', false, '#9FC1DB'],
+							['Blocked user', 'Blocked user', true],
+							['moselsteiger', 'Mosel bei Cochem. Im Herbst kaum zu schlagen.', false, '#E6B98C'],
+							['Blocked user', 'Blocked user', true],
+							['fernweh_rad', 'Bodensee-Radweg, aber nicht am Wochenende.', false, '#A7C4A0'],
+						];
+						root.innerHTML = `<div class="site">
+							${siteHead('reddit.com', ['r/de', 'Beliebt', 'Neu'])}
+							<div class="s-body">
+								<div class="rn-post"><h2>Was ist euer liebster Radweg?</h2><p>r/de, 12 Kommentare</p></div>
+								${C.map(([u, t, blocked, col]) => `<div class="cl${blocked ? ' is-blocked' : ''}"><div class="rn-c${blocked ? ' rn-blocked' : ''}">
+									<div class="rn-av" style="background:${col ?? ''}"></div>
+									<div><b>${u}</b><small>${blocked ? '' : 'vor 2 Std.'}</small>${blocked ? '' : `<p>${t}</p>`}</div>
+								</div></div>`).join('')}
+							</div>
+						</div>`;
+					},
+					async run(c, root) {
+						c.say('Reddit leaves a "Blocked user" placeholder wherever someone you blocked wrote something.');
+						await c.move($('.is-blocked', root), { x: .2 });
+						await c.wait(1900);
+						c.say('The script removes them completely, in posts and comments, on old, new and sh.reddit.');
+						for (const b of $$('.is-blocked', root)) {
+							b.classList.add('gone');
+							await c.wait(450);
+						}
+						await c.wait(600);
+					},
+					finish(root) {
+						$$('.is-blocked', root).forEach(b => b.classList.add('gone'));
+					},
+				},
+
+				osm: {
+					url: ['https://www.', 'openstreetmap.org', '/#map=15/51.33970/12.37310'],
+					title: 'OpenStreetMap',
+					off: 'Script off: to see the same spot in Google Maps or Earth, you copy coordinates by hand.',
+					render(root, on, api) {
+						const z = 15;
+						let lat = 51.3397;
+						let lon = 12.3731;
+						root.innerHTML = `<div class="site osm">
+							${siteHead('openstreetmap.org', ['Bearbeiten', 'Verlauf', 'Export'], `<button class="osm-lang" type="button" tabindex="-1">DE</button>${on ? `<div class="mod osm-links">
+								<a target="_blank" rel="noopener" data-k="gmaps" title="Ort in Google Maps öffnen">${icons.maps}G-Maps</a>
+								<a target="_blank" rel="noopener" data-k="railway" title="Ort in OpenRailwayMap öffnen">${icons.railway}Railway</a>
+								<a target="_blank" rel="noopener" data-k="earth" title="Ort in Google Earth öffnen">${icons.earth}Earth</a>
+							</div>` : ''}`)}
+							<div class="osm-map" aria-label="Karte, zum Verschieben ziehen">
+								<div class="osm-layer"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+									<rect x="0" y="0" width="800" height="600" fill="#F2EFE9"/>
+									<path d="M80 120h180v110H80zM300 90h150v90H300zM520 140h170v120H520zM110 330h140v150H110zM330 300h190v100H330zM560 360h140v140H560z" fill="#E0DCD4"/>
+									<path d="M300 420h160v120H300z" fill="#C8DFB5"/>
+									<path d="M0 270C200 250 420 300 800 260" stroke="#FFFFFF" stroke-width="22" fill="none"/>
+									<path d="M0 270C200 250 420 300 800 260" stroke="#F7D58C" stroke-width="14" fill="none"/>
+									<path d="M280 0 300 600M500 0 520 600" stroke="#FFFFFF" stroke-width="12" fill="none"/>
+									<path d="M0 520C260 470 520 560 800 500" stroke="#A9C6E0" stroke-width="18" fill="none"/>
+									<path d="M640 0 600 600" stroke="#8A8F96" stroke-width="3" stroke-dasharray="10 6" fill="none"/>
+								</svg></div>
+								<span class="osm-coords"></span>
+							</div>
+						</div>`;
+						const layer = $('.osm-layer', root);
+						const map = $('.osm-map', root);
+						const coords = $('.osm-coords', root);
+						const update = () => {
+							const la = lat.toFixed(5);
+							const lo = lon.toFixed(5);
+							api.setUrl(['https://www.', 'openstreetmap.org', `/#map=${z}/${la}/${lo}`]);
+							coords.textContent = `${la}, ${lo}`;
+							if (!on) {
+								return;
+							}
+							$('[data-k=gmaps]', root).href = `https://www.google.com/maps/@${la},${lo},${z}z`;
+							$('[data-k=railway]', root).href = `https://www.openrailwaymap.org/?lat=${la}&lon=${lo}&zoom=${z}`;
+							$('[data-k=earth]', root).href = `https://earth.google.com/web/@${la},${lo},0a,2000d,35y,0h,0t,0r`;
+						};
+						let ox = 0;
+						let oy = 0;
+						const pan = (dx, dy) => {
+							ox = Math.max(-200, Math.min(200, ox + dx));
+							oy = Math.max(-150, Math.min(150, oy + dy));
+							layer.style.transform = `translate(${ox}px, ${oy}px)`;
+							lat = 51.3397 + oy * .00003;
+							lon = 12.3731 - ox * .00005;
+							update();
+						};
+						let drag = null;
+						map.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; map.classList.add('dragging'); map.setPointerCapture(e.pointerId); });
+						map.addEventListener('pointermove', (e) => {
+							if (!drag) {
+								return;
+							}
+							pan(e.clientX - drag.x, e.clientY - drag.y);
+							drag = { x: e.clientX, y: e.clientY };
+						});
+						const end = () => { drag = null; map.classList.remove('dragging'); };
+						map.addEventListener('pointerup', end);
+						map.addEventListener('pointercancel', end);
+						root.addEventListener('osm:pan', (e) => pan(e.detail.dx, e.detail.dy));
+						update();
+					},
+					async run(c, root) {
+						c.say('Three links next to the language button open this exact spot somewhere else.');
+						await c.move($('.osm-links', root));
+						await c.wait(1500);
+						c.say('Move the map and the links follow.');
+						await c.drag($('.osm-map', root), -120, 60, (dx, dy) => root.dispatchEvent(new CustomEvent('osm:pan', { detail: { dx, dy } })));
+						await c.wait(500);
+						await c.move($('[data-k=earth]', root));
+						c.say('Earth opens Google Earth at the same position. The status bar shows the link.');
+						await c.wait(1500);
+					},
+				},
+
+				wikipedia: {
+					url: ['https://de.', 'wikipedia.org', '/wiki/Völkerschlachtdenkmal'],
+					title: 'Völkerschlachtdenkmal – Wikipedia',
+					off: 'Script off: the coordinates link to a list of map services, one more page to click through.',
+					render(root, on) {
+						const lat = 51.31241;
+						const lon = 12.41306;
+						const links = [
+							['Google Maps', icons.maps, 'Ort in Google Maps öffnen', `https://www.google.com/maps?q=${lat},${lon}`],
+							['Earth', icons.earth, 'Ort in Google Earth öffnen', `https://earth.google.com/web/@${lat},${lon},0a,1500d,35y,0h,0t,0r`],
+							['Railway', icons.railway, 'Ort in OpenRailwayMap öffnen', `https://www.openrailwaymap.org/?lat=${lat}&lon=${lon}&zoom=15`],
+							['OSM', icons.osm, 'Ort in OpenStreetMap öffnen', `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`],
+						];
+						root.innerHTML = `<div class="site wp">
+							${siteHead('wikipedia.org', ['Artikel', 'Diskussion', 'Lesen', 'Bearbeiten'])}
+							<div class="wp-body">
+								<h1>Völkerschlachtdenkmal</h1>
+								<div class="wp-coord">Koordinaten: <a href="#" tabindex="-1">51° 18′ 45″ N, 12° 24′ 47″ O</a>${on ? `<span class="wp-sep"> | </span><span class="mod wp-links">${links.map(([l, ic, t, u]) => `<a href="${u}" target="_blank" rel="noopener" title="${t}">${ic}${l}</a>`).join('')}</span>` : ''}</div>
+								<div>
+									<p>Das Denkmal im Südosten von Leipzig erinnert an die Schlacht von 1813. Mit 91 Metern Höhe gehört es zu den größten Denkmälern Europas.</p>
+									<p>Vor dem Bau steht ein großes Wasserbecken, im Inneren liegen Krypta und Ruhmeshalle. Von der Plattform blickt man weit über die Stadt.</p>
+								</div>
+								<aside class="wp-box"><div class="ph"></div><dl><dt>Ort</dt><dd>Leipzig</dd><dt>Höhe</dt><dd>91 m</dd><dt>Eröffnet</dt><dd>1913</dd></dl></aside>
+							</div>
+						</div>`;
+					},
+					async run(c, root) {
+						c.say('Map links appear right next to the coordinates at the top of the article.');
+						await c.wait(900);
+						for (const a of $$('.wp-links a', root)) {
+							await c.move(a);
+							await c.wait(900);
+						}
+						c.say('Each one opens the place directly. No detour through the coordinates page.');
+					},
+				},
+			};
+
+			// ── Shell ──────────────────────────────────────────
+
+			const state = {
+				current: SCRIPTS[0].id,
+				enabled: Object.fromEntries(SCRIPTS.map(s => [s.id, true])),
+				demoState: {},
+			};
+			let renderId = 0;
+			let runId = 0;
+			let running = false;
+			let cleanups = [];
+			let keyHandler = null;
+			let toastTimer = 0;
+
+			class Aborted extends Error {}
+
+			const say = (t) => { el.narration.textContent = t; };
+			const toast = (t) => {
+				el.toast.textContent = t;
+				el.toast.classList.add('on');
+				clearTimeout(toastTimer);
+				toastTimer = setTimeout(() => el.toast.classList.remove('on'), 2200);
+			};
+			const setHover = (url) => {
+				if (url) {
+					el.hoverUrl.textContent = url;
+					el.hoverUrl.classList.add('is-url');
+				} else {
+					el.hoverUrl.innerHTML = state.enabled[state.current] ? LEGEND : '';
+					el.hoverUrl.classList.remove('is-url');
+				}
+			};
+			const setUrl = ([pre, host, path]) => {
+				el.url.innerHTML = `${esc(pre)}<b>${esc(host)}</b>${esc(path)}`;
+			};
+
+			const hideCursor = () => el.cursor.classList.remove('on');
+			const pointAt = (target, x = .5, y = .5) => {
+				const o = el.overlay.getBoundingClientRect();
+				const r = target.getBoundingClientRect();
+				return [Math.round(r.left - o.left + r.width * x), Math.round(r.top - o.top + Math.min(r.height * y, 18 + r.height * .1))];
+			};
+			let cursorPos = [60, 60];
+
+			const makeCtx = (id, root) => {
+				const alive = () => {
+					if (id !== runId) {
+						throw new Aborted();
+					}
+				};
+				const wait = async (ms) => {
+					alive();
+					if (ms && !REDUCED) {
+						await sleep(ms);
+					}
+					alive();
+				};
+				const glide = async ([x, y]) => {
+					const d = Math.hypot(x - cursorPos[0], y - cursorPos[1]);
+					const dur = REDUCED ? 0 : Math.round(Math.min(750, Math.max(260, d * 1.4)));
+					el.cursor.style.transitionDuration = `${dur}ms`;
+					el.cursor.style.transform = `translate(${x}px, ${y}px)`;
+					cursorPos = [x, y];
+					await wait(dur + 40);
+				};
+				const move = async (target, { x = .5, y = .5 } = {}) => {
+					alive();
+					if (!target) {
+						return;
+					}
+					if (el.viewport.contains(target)) {
+						const vr = el.viewport.getBoundingClientRect();
+						const tr = target.getBoundingClientRect();
+						if (tr.top < vr.top || tr.bottom > vr.bottom) {
+							el.viewport.scrollTo({ top: el.viewport.scrollTop + tr.top - vr.top - vr.height / 3, behavior: REDUCED ? 'auto' : 'smooth' });
+							await wait(380);
+						}
+					}
+					if (!REDUCED) {
+						el.cursor.classList.add('on');
+					}
+					await glide(pointAt(target, x, y));
+					const link = target.closest('a[href]:not([href="#"]), [data-href]');
+					setHover(link ? (link.dataset.href ?? link.href) : null);
+				};
+				const press = async () => {
+					el.cursor.classList.add('press');
+					if (!REDUCED) {
+						const ring = document.createElement('span');
+						ring.className = 'ring';
+						ring.style.left = `${cursorPos[0]}px`;
+						ring.style.top = `${cursorPos[1]}px`;
+						el.overlay.append(ring);
+						setTimeout(() => ring.remove(), 500);
+					}
+					await wait(130);
+					el.cursor.classList.remove('press');
+				};
+				return {
+					root,
+					wait,
+					move,
+					say: (t) => { alive(); say(t); },
+					async click(target) {
+						await move(target);
+						await press();
+						alive();
+						target.click();
+						await wait(150);
+					},
+					async type(input, text, enter = false) {
+						await move(input, { x: .25 });
+						await press();
+						input.focus({ preventScroll: true });
+						input.value = '';
+						for (const ch of text) {
+							input.value += ch;
+							input.dispatchEvent(new Event('input', { bubbles: true }));
+							await wait(45);
+						}
+						if (enter) {
+							await wait(250);
+							input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+						}
+						input.blur();
+					},
+					async select(sel, value) {
+						await move(sel, { x: .7 });
+						await press();
+						sel.value = value;
+						sel.dispatchEvent(new Event('change', { bubbles: true }));
+						await wait(200);
+					},
+					async key(label, fire) {
+						alive();
+						el.keycap.innerHTML = label.split('+').map(k => `<kbd>${esc(k)}</kbd>`).join('');
+						el.keycap.classList.add('on');
+						if (fire) {
+							fire();
+						} else {
+							keyHandler?.({ key: label.length === 1 ? label.toLowerCase() : label });
+						}
+						await wait(520);
+						el.keycap.classList.remove('on');
+					},
+					async drag(target, dx, dy, onStep) {
+						await move(target);
+						el.cursor.classList.add('press');
+						const steps = REDUCED ? 1 : 18;
+						for (let i = 0; i < steps; i++) {
+							onStep(dx / steps, dy / steps);
+							if (!REDUCED) {
+								el.cursor.style.transitionDuration = '0ms';
+								cursorPos = [cursorPos[0] + dx / steps, cursorPos[1] + dy / steps];
+								el.cursor.style.transform = `translate(${cursorPos[0]}px, ${cursorPos[1]}px)`;
+							}
+							await wait(28);
+						}
+						el.cursor.classList.remove('press');
+					},
+					async until(fn, timeout = 20000) {
+						const t0 = Date.now();
+						while (!fn()) {
+							alive();
+							if (Date.now() - t0 > timeout) {
+								return;
+							}
+							await sleep(80);
+						}
+						alive();
+					},
+				};
+			};
+
+			const stopRun = () => {
+				runId++;
+				running = false;
+				hideCursor();
+				el.keycap.classList.remove('on');
+			};
+
+			const render = (reason = '') => {
+				stopRun();
+				cleanups.forEach(fn => fn());
+				cleanups = [];
+				keyHandler = null;
+				const id = state.current;
+				const demo = DEMOS[id];
+				const on = state.enabled[id];
+				const rid = ++renderId;
+				const root = document.createElement('div');
+				root.className = 'demo-root';
+				el.viewport.replaceChildren(root);
+				el.viewport.scrollTop = 0;
+				el.toast.classList.remove('on');
+				setUrl(demo.url);
+				state.demoState[id] ??= {};
+				demo.render(root, on, {
+					alive: () => rid === renderId,
+					say,
+					toast,
+					setUrl,
+					reason,
+					state: state.demoState[id],
+					onKey: (fn) => { keyHandler = fn; },
+					listen: (target, type, fn) => {
+						target.addEventListener(type, fn);
+						cleanups.push(() => target.removeEventListener(type, fn));
+					},
+				});
+				setHover(null);
+				if (!on) {
+					say(demo.off);
+				}
+				return root;
+			};
+
+			const play = async () => {
+				const id = state.current;
+				if (!state.enabled[id]) {
+					return;
+				}
+				state.demoState[id] = {};
+				const root = render();
+				const demo = DEMOS[id];
+				const rid = ++runId;
+				running = true;
+				el.replay.disabled = false;
+				try {
+					await sleep(REDUCED ? 0 : 350);
+					await demo.run(makeCtx(rid, root), root);
+				} catch (err) {
+					if (!(err instanceof Aborted)) {
+						console.error('[demo]', err);
+					}
+				} finally {
+					if (rid === runId) {
+						running = false;
+						setTimeout(() => { if (rid === runId) { hideCursor(); } }, 900);
+					}
+				}
+			};
+
+			const syncChrome = () => {
+				const s = SCRIPTS.find(x => x.id === state.current);
+				const on = state.enabled[s.id];
+				el.tabTitle.textContent = DEMOS[s.id].title;
+				el.tabIcon.hidden = Boolean(DEMOS[s.id].noIcon);
+				if (!DEMOS[s.id].noIcon) {
+					el.tabIcon.src = favicon(DEMOS[s.id].url[1]);
+				}
+				el.switchLabel.textContent = s.name;
+				el.scriptOn.checked = on;
+				el.scriptOn.setAttribute('aria-label', `${s.name} on this page`);
+				el.replay.disabled = !on;
+				el.install.href = s.install;
+				el.install.textContent = `Install ${s.name}`;
+				for (const li of $$('.mi')) {
+					li.setAttribute('aria-current', String(li.dataset.id === s.id));
+					li.classList.toggle('is-off', !state.enabled[li.dataset.id]);
+				}
+				// keep the active entry visible in the horizontal picker on small screens
+				const active = $(`.mi[data-id="${s.id}"]`);
+				if (groupsEl.scrollWidth > groupsEl.clientWidth) {
+					const left = groupsEl.scrollLeft + active.getBoundingClientRect().left - groupsEl.getBoundingClientRect().left - 8;
+					groupsEl.scrollTo({ left, behavior: REDUCED ? 'auto' : 'smooth' });
+				}
+				const url = new URL(location.href);
+				url.hash = s.id;
+				history.replaceState(null, '', url);
+			};
+
+			const select = (id) => {
+				state.current = id;
+				syncChrome();
+				if (state.enabled[id]) {
+					play();
+				} else {
+					render();
+				}
+			};
+
+			const setEnabled = (id, on) => {
+				state.enabled[id] = on;
+				if (id !== state.current) {
+					state.current = id;
+				}
+				syncChrome();
+				if (on) {
+					play();
+				} else {
+					render();
+				}
+			};
+
+			// menu
+			const groupsEl = $('#menu-groups');
+			for (const [g, label] of Object.entries(GROUPS)) {
+				const items = SCRIPTS.filter(s => s.group === g);
+				if (!items.length) {
+					continue;
+				}
+				const h = document.createElement('h3');
+				h.textContent = label;
+				const ul = document.createElement('ul');
+				ul.innerHTML = items.map(s => `<li class="mi" data-id="${s.id}">
+					<button class="mi-pick" type="button">${s.domain === 'any site' ? '<span class="no-icon"></span>' : `<img src="${favicon(s.domain)}" alt="" width="16" height="16" loading="lazy">`}<span class="mi-name">${esc(s.name)}</span><span class="mi-dom">${esc(s.domain)}</span></button>
+				</li>`).join('');
+				groupsEl.append(h, ul);
+			}
+			$('#menu-count').textContent = `${SCRIPTS.length} scripts`;
+			groupsEl.addEventListener('click', (e) => {
+				const li = e.target.closest('.mi');
+				if (li && e.target.closest('.mi-pick')) {
+					select(li.dataset.id);
+				}
+			});
+
+			el.scriptOn.addEventListener('change', () => setEnabled(state.current, el.scriptOn.checked));
+			el.replay.addEventListener('click', play);
+			el.reload.addEventListener('click', () => {
+				render('reload');
+				if (!state.enabled[state.current] || state.current !== 'mitarbeitervorteile') {
+					say(state.enabled[state.current] ? 'Reloaded.' : DEMOS[state.current].off);
+				}
+			});
+
+			// the visitor takes over as soon as they touch the page
+			const takeOver = (e) => {
+				if (e.isTrusted && running) {
+					stopRun();
+					DEMOS[state.current].finish?.(el.viewport.firstElementChild);
+					say('Your turn. Everything in the window works.');
+				}
+			};
+			el.viewport.addEventListener('pointerdown', takeOver);
+			el.viewport.addEventListener('keydown', (e) => {
+				takeOver(e);
+				if (keyHandler?.(e)) {
+					e.preventDefault();
+				}
+			});
+			el.viewport.addEventListener('mouseover', (e) => {
+				const link = e.target.closest('a[href]:not([href="#"]), [data-href]');
+				setHover(link ? (link.dataset.href ?? link.href) : null);
+			});
+
+			// index table
+			$('#index-body').innerHTML = SCRIPTS.map(s => `<tr>
+				<td><button class="name-btn" type="button" data-show="${s.id}">${esc(s.name)}</button></td>
+				<td class="site">${esc(s.domain)}</td>
+				<td>${esc(s.summary)}</td>
+				<td><a class="install-btn" href="${s.install}">Install</a></td>
+			</tr>`).join('');
+			$('#index-body').addEventListener('click', (e) => {
+				const b = e.target.closest('[data-show]');
+				if (b) {
+					$('#desk').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+					select(b.dataset.show);
+				}
+			});
+			$('#extras').innerHTML = `Also in the repo: ${EXTRAS.map(x => `<a href="${x.install}">${esc(x.name)}</a> (${esc(x.summary.charAt(0).toLowerCase() + x.summary.slice(1))})`).join(' and ')}. Everything else lives on <a href="${globalThis.USERSCRIPTS.REPO}">GitHub</a>.`;
+
+			const fromHash = location.hash.slice(1);
+			select(DEMOS[fromHash] ? fromHash : state.current);
+		})();
 	</script>
 </body>
 </html>

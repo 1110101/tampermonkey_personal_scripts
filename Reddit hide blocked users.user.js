@@ -1,12 +1,12 @@
 // ==UserScript==
 // @name         1110101 · Reddit hide blocked users
 // @namespace    1110101
-// @version      1.1.2
+// @version      1.1.3
 // @description  Completely hides comments and posts from blocked users on Reddit (old, new, sh)
 // @author       1110101@oczc.de
 // @match        https://*.reddit.com/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=reddit.com
-// @grant        none
+// @grant        GM_addStyle
 // @run-at       document-idle
 // @license      MIT
 // @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Reddit%20hide%20blocked%20users.user.js
@@ -17,14 +17,12 @@
 	'use strict';
 
 	// Inject CSS for instant hiding where supported to avoid content flashing
-	const style = document.createElement('style');
-	style.textContent = `
+	GM_addStyle(`
 		shreddit-post[is-blocked],
 		shreddit-comment[is-blocked] {
 			display: none !important;
 		}
-	`;
-	(document.head || document.documentElement).appendChild(style);
+	`);
 
 	// Only match labels owned by this element, not by nested replies (which would hide the whole parent thread)
 	function hasOwnBlockedLabel(element) {

@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         1110101 · ImmoScout24 Toolkit
 // @namespace    1110101
-// @version      1.0.3
+// @version      1.0.4
 // @description  Adds ignore button, price-per-sqm calculation, and forces prices visible on map view
 // @author       1110101@oczc.de
 // @match        *://*.immobilienscout24.de/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=immobilienscout24.de
 // @grant        GM_registerMenuCommand
 // @grant        unsafeWindow
+// @grant        GM_addStyle
 // @run-at       document-idle
 // @license      MIT
 // @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/ImmoScout24%20Toolkit.user.js
@@ -154,12 +155,6 @@
 			.map(([id]) => `html body .listing-card[data-obid="${id}"]`);
 
 		const allBlocked = [...ignoredSelectors, ...USER_BLOCK_SELECTORS];
-		let styleEl = document.getElementById('is24-ignore-styles');
-		if (!styleEl) {
-			styleEl = document.createElement('style');
-			styleEl.id = 'is24-ignore-styles';
-			(document.head || document.documentElement).appendChild(styleEl);
-		}
 		let styles = allBlocked.length > 0 ? `${allBlocked.join(',\n')} { display: none !important; }` : '';
 		styles += '\n[class*="thumbnailsContainer_"] { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }';
 		styles += '\n#is24-expose-travel-time, #is24-expose-available-services { display: none !important; }';
@@ -475,7 +470,9 @@
 				display: none !important;
 			}
 		`;
-		styleEl.textContent = styles;
+		// Replace instead of mutating: GM_addStyle bypasses page CSPs only at insertion time
+		document.getElementById('is24-ignore-styles')?.remove();
+		GM_addStyle(styles).id = 'is24-ignore-styles';
 	};
 
 	const initializeUI = () => {

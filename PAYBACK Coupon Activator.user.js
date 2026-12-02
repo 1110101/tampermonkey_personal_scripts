@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         1110101 · PAYBACK Coupon Activator
 // @namespace    1110101
-// @version      1.2.2
+// @version      1.2.3
 // @description  Activates PAYBACK eCoupons with start/pause/stop, counters, network monitoring, rate limit protection and organic delays. Shows the real savings in percent or euro on every coupon
 // @author       1110101@oczc.de
 // @match        https://www.payback.de/*
@@ -9,6 +9,7 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        unsafeWindow
+// @grant        GM_addStyle
 // @sandbox      raw
 // @inject-into  page
 // @run-at       document-start
@@ -497,10 +498,7 @@
 		if (document.getElementById(`${SAVE_CLASS}-style`)) {
 			return;
 		}
-		const style = document.createElement('style');
-		style.id = `${SAVE_CLASS}-style`;
-		style.textContent = SAVINGS_STYLE;
-		(document.head || document.documentElement).appendChild(style);
+		GM_addStyle(SAVINGS_STYLE).id = `${SAVE_CLASS}-style`;
 	};
 
 	const removeSavingsBadges = () => document.querySelectorAll(`.${SAVE_CLASS}`).forEach((badge) => badge.remove());

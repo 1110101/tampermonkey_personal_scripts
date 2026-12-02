@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         1110101 · Wikipedia Coordinates Toolkit
 // @namespace    1110101
-// @version      1.2.2
+// @version      1.2.3
 // @description  Adds direct links to Google Maps, Google Earth, OpenRailwayMap and OpenStreetMap next to Wikipedia coordinates
 // @author       1110101@oczc.de
 // @match        *://*.wikipedia.org/wiki/*
 // @match        *://*.wikipedia.org/w/index.php*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=wikipedia.org
-// @grant        none
+// @grant        GM_addStyle
 // @run-at       document-idle
 // @license      MIT
 // @downloadURL  https://raw.githubusercontent.com/1110101/tampermonkey_personal_scripts/main/Wikipedia%20Coordinates%20Toolkit.user.js
@@ -17,38 +17,39 @@
 (function () {
 	'use strict';
 
-	// Inline SVG icons to prevent CSP issues and ensure crisp high-res rendering
+	// Inline SVG icons; sizing lives in the stylesheet so a strict CSP cannot strip it
 	const ICONS = {
-		maps: `<svg viewBox="0 0 24 24" fill="currentColor" style="width: 14px; height: 14px; vertical-align: middle; display: inline-block;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`,
-		earth: `<svg viewBox="0 0 24 24" fill="currentColor" style="width: 14px; height: 14px; vertical-align: middle; display: inline-block;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>`,
-		railway: `<svg viewBox="0 0 24 24" fill="currentColor" style="width: 14px; height: 14px; vertical-align: middle; display: inline-block;"><path d="M12 2c-4.42 0-8 .58-8 1.5V18c0 .75.43 1.39 1.05 1.76L3.5 21v1h2l1.64-1.64C8.04 20.8 9.68 21 11.5 21s3.46-.2 4.36-.64L17.5 22h2v-1l-1.55-1.24c.62-.37 1.05-1.01 1.05-1.76V3.5c0-.92-3.58-1.5-8-1.5zM12 4c3.87 0 6 .43 6 .75v1.25H6V4.75C6 4.43 8.13 4 12 4zm5 12H7V8h10v8zm-8.5-3.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm7 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/></svg>`,
-		osm: `<svg viewBox="0 0 24 24" fill="currentColor" style="width: 14px; height: 14px; vertical-align: middle; display: inline-block;"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>`
+		maps: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`,
+		earth: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>`,
+		railway: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4.42 0-8 .58-8 1.5V18c0 .75.43 1.39 1.05 1.76L3.5 21v1h2l1.64-1.64C8.04 20.8 9.68 21 11.5 21s3.46-.2 4.36-.64L17.5 22h2v-1l-1.55-1.24c.62-.37 1.05-1.01 1.05-1.76V3.5c0-.92-3.58-1.5-8-1.5zM12 4c3.87 0 6 .43 6 .75v1.25H6V4.75C6 4.43 8.13 4 12 4zm5 12H7V8h10v8zm-8.5-3.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm7 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/></svg>`,
+		osm: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>`
 	};
 
-	// CSS Injection
-	const style = document.createElement('style');
-	style.textContent = `
+	// GM_addStyle bypasses page CSPs that block injected <style> tags
+	GM_addStyle(`
 		.wiki-geo-direct-link {
 			display: inline-flex;
 			align-items: center;
 			gap: 4px;
-			color: #36b !important;
+			color: var(--color-progressive, #36c) !important;
 			text-decoration: none;
 			transition: color 0.15s ease, opacity 0.15s ease;
 			font-weight: normal;
 		}
 		.wiki-geo-direct-link:hover {
 			text-decoration: underline !important;
-			color: #248 !important;
+			color: var(--color-progressive--hover, #3056a9) !important;
 		}
 		.wiki-geo-direct-link svg {
+			width: 14px;
+			height: 14px;
+			flex-shrink: 0;
 			transition: transform 0.15s ease;
 		}
 		.wiki-geo-direct-link:hover svg {
 			transform: scale(1.1);
 		}
-	`;
-	(document.head || document.documentElement).appendChild(style);
+	`);
 
 	/**
 	 * Parses the GeoHack query parameters to extract latitude and longitude.
